@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Glass &amp; Aluminium Co. — Architectural Glass Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="preview-desktop">
+  <!-- Realistic Architectural Glass Curtain Opening Animation -->
+  <div id="opening-curtain" class="opening-curtain" aria-hidden="true">
+    <div class="curtain-pane curtain-left">
+      <div class="curtain-glint"></div>
+      <div class="curtain-mullion-right"></div>
+    </div>
+    <div class="curtain-pane curtain-right">
+      <div class="curtain-glint"></div>
+      <div class="curtain-mullion-left"></div>
+    </div>
+    <div class="curtain-center-mark">
+      <div class="curtain-logo-ring">
+        <svg width="42" height="42" viewBox="0 0 36 36" fill="none">
+          <rect x="3" y="4" width="20" height="28" rx="2" stroke="#FFFFFF" stroke-width="2.2" />
+          <path d="M13 4V32" stroke="#60A5FA" stroke-width="2" />
+          <path d="M23 11H32V32H17" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="curtain-brand-name">APEX GLASS &amp; ALUMINIUM</div>
+      <div class="curtain-brand-sub">PRECISION ARCHITECTURAL SYSTEMS</div>
+      <div class="curtain-progress-track">
+        <div class="curtain-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Ambient Glass Buildings Backdrop -->
+  <div class="glass-skyline-backdrop" aria-hidden="true"></div>
+
+  <!-- Client Presentation & Screen Switcher Bar -->
+  <div id="proto-bar-root"></div>
+
+  <!-- Main Application Viewport Shell -->
+  <div id="app-viewport-shell"></div>
+
+  <!-- Global Modal Dialog -->
+  <div class="modal-backdrop no-print" id="app-modal" onclick="if(event.target === this) ApexUI.closeModal()">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 class="card-title" id="modal-title">Dialog</h3>
+        <button class="modal-close-btn" onclick="ApexUI.closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notifications -->
+  <div class="toast-stack no-print" id="toast-stack"></div>
+
+  <!-- Ordered Prototype Modules (Works seamlessly via file:// and http://) -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/helpers.js"></script>
+  <script defer src="js/public.js"></script>
+  <script defer src="js/quotation-invoice.js"></script>
+  <script defer src="js/admin.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>
