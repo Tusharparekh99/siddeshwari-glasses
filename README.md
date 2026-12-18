@@ -1,4 +1,4 @@
-# Apex Glass & Aluminium Co. — UI/UX Website & Admin CRM Prototype
+# Siddeshwari Glass & Aluminium Co. — UI/UX Website & Admin CRM Prototype
 
 An interactive, responsive **UI/UX prototype** built for an architectural Glass Products and Aluminium Sections business—designed for client approval prior to full-stack development (target production stack: **React.js**, **Java Spring Boot**, **MySQL/PostgreSQL**, **PDF Generation**, and **WhatsApp Sharing**).
 
