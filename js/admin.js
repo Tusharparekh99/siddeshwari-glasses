@@ -66,12 +66,14 @@
           <header class="admin-topbar no-print">
             <div class="flex-gap">
               <button class="btn btn-outline btn-sm admin-mobile-toggle" onclick="ApexApp.ui.adminSidebarOpen = !ApexApp.ui.adminSidebarOpen; ApexApp.render();">Menu</button>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('${activeRoute === 'admin-dashboard' ? 'home' : 'admin-dashboard'}')">&larr; Back</button>
               <div>
                 <div style="font-weight:800;font-size:1.1rem;color:var(--navy-900)">${esc(pageTitle)}</div>
                 <div class="text-xs text-muted">Role: <strong>${s.currentRole === 'owner' ? 'Business Owner' : 'Sales Staff'}</strong></div>
               </div>
             </div>
             <div class="flex-gap">
+              <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openWorkflowGuideModal()">? How It Works</button>
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('home')">Public Site</button>
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customer-new')">+ New Customer</button>
               <button class="btn btn-primary btn-sm" onclick="ApexQuote.resetQuotationDraft(); ApexApp.navigate('admin-quotation-edit')">+ New Quotation</button>
@@ -93,36 +95,35 @@
     const s = ApexApp.state.settings;
     return `
       <section class="section" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy-900)">
-        <div class="card" style="width:100%;max-width:440px">
+        <div class="card" style="width:100%;max-width:460px">
           <div class="card-body" style="padding:32px">
             <div class="flex-gap mb-16">
               ${logoSVG(false)}
               <div>
                 <div style="font-weight:800;font-size:1.15rem">${esc(s.companyName)}</div>
-                <div class="text-xs text-muted">Management &amp; CRM Portal</div>
+                <div class="text-xs text-muted">Authorized Admin Portal</div>
               </div>
             </div>
             <h1 style="font-size:1.35rem;font-weight:700;margin-bottom:6px">Admin Sign In</h1>
-            <p class="text-sm text-muted mb-24">Demo authentication screen for client review.</p>
+            <p class="text-sm text-muted mb-20">Only the authorized Admin can sign in using their registered Mobile Number or Email and Password.</p>
+
+            <div id="login-error-box" class="demo-banner mb-16" style="display:none;background:var(--danger-bg);border-color:var(--danger-border);border-left-color:var(--danger);color:var(--danger)"></div>
 
             <form onsubmit="ApexAdmin.loginAdmin(event)">
               <div class="form-group mb-12">
-                <label class="form-label">Admin Email / Username</label>
-                <input class="form-control" required value="owner@siddeshwariglassalu.demo">
+                <label class="form-label">Admin Mobile No or Email <span class="req">*</span></label>
+                <input class="form-control" id="login-identifier" required autocomplete="username" placeholder="Enter registered Mobile No or Email">
               </div>
               <div class="form-group mb-16">
-                <label class="form-label">Password</label>
-                <input type="password" class="form-control" required value="••••••••••">
+                <label class="form-label">Password <span class="req">*</span></label>
+                <div class="flex-gap">
+                  <input type="password" class="form-control" id="login-password" style="flex:1" required autocomplete="current-password" placeholder="Enter Admin password">
+                  <button type="button" class="btn btn-outline btn-sm" id="toggle-pwd-btn" onclick="ApexAdmin.toggleLoginPassword()">Show</button>
+                </div>
               </div>
-              <div class="form-group mb-16">
-                <label class="form-label">Login As (Permission Demo)</label>
-                <select class="form-control" id="login-role">
-                  <option value="owner" ${s.currentRole === 'owner' ? 'selected' : ''}>Business Owner (Full Access &amp; Price Override)</option>
-                  <option value="staff" ${s.currentRole === 'staff' ? 'selected' : ''}>Sales Staff (Restricted Invoice Edit / Pricing)</option>
-                </select>
-              </div>
-              <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Sign In to Dashboard</button>
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Sign In to Admin Portal</button>
             </form>
+
             <button class="btn btn-outline btn-sm mt-16" style="width:100%" onclick="ApexApp.navigate('home')">&larr; Back to Public Website</button>
           </div>
         </div>
@@ -130,18 +131,54 @@
     `;
   }
 
+  function toggleLoginPassword() {
+    const inp = document.getElementById('login-password');
+    const btn = document.getElementById('toggle-pwd-btn');
+    if (!inp) return;
+    const isPwd = inp.type === 'password';
+    inp.type = isPwd ? 'text' : 'password';
+    if (btn) btn.textContent = isPwd ? 'Hide' : 'Show';
+  }
+
   function loginAdmin(e) {
     e.preventDefault();
-    const role = document.getElementById('login-role').value;
-    ApexApp.state.settings.currentRole = role;
+    const identifier = (document.getElementById('login-identifier').value || '').trim();
+    const password = document.getElementById('login-password').value || '';
+    const creds = ApexApp.state.settings.adminCredentials || { mobile: '9537272718', email: 'tusharparekh222@gmail.com', password: 'Tushar@4262' };
+
+    const cleanInputMobile = identifier.replace(/\D/g, '').slice(-10);
+    const cleanAdminMobile = String(creds.mobile || '').replace(/\D/g, '').slice(-10);
+    const isEmailMatch = identifier.toLowerCase() === String(creds.email || '').toLowerCase();
+    const isMobileMatch = cleanInputMobile.length === 10 && cleanInputMobile === cleanAdminMobile;
+    const isPasswordMatch = password === creds.password;
+
+    if ((!isEmailMatch && !isMobileMatch) || !isPasswordMatch) {
+      const errBox = document.getElementById('login-error-box');
+      if (errBox) {
+        errBox.style.display = 'flex';
+        errBox.textContent = 'Access denied: Invalid Admin Mobile No / Email or Password. Only authorized Admin can log in.';
+      }
+      showToast('Invalid Admin credentials.', 'error');
+      return;
+    }
+
+    ApexApp.state.settings.currentRole = 'owner';
     ApexApp.state.settings.adminLoggedIn = true;
     saveState(ApexApp.state);
-    showToast(`Signed in as ${role === 'owner' ? 'Business Owner' : 'Sales Staff'}.`, 'success');
-    ApexApp.navigate('admin-dashboard');
+    showToast('Welcome Admin! Signed in successfully.', 'success');
+
+    const pending = ApexApp.ui.pendingAdminRoute;
+    ApexApp.ui.pendingAdminRoute = null;
+    if (pending && pending.route && pending.route !== 'admin-login') {
+      ApexApp.navigate(pending.route, pending.params || {});
+    } else {
+      ApexApp.navigate('admin-dashboard');
+    }
   }
 
   function logoutAdmin() {
     ApexApp.state.settings.adminLoggedIn = false;
+    ApexApp.ui.pendingAdminRoute = null;
     saveState(ApexApp.state);
     showToast('Logged out of Admin Portal.', 'info');
     ApexApp.navigate('admin-login');
@@ -180,6 +217,53 @@
     const maxV = Math.max(...months.map((x) => x.v), 10000);
 
     const html = `
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Step-by-Step Guide: How Quotations, Invoices &amp; CRM Work Together</span>
+            <div class="text-xs text-muted mt-8">Click any step below to open that screen directly, or click <strong>? How It Works</strong> in the top bar for the visual flowchart.</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openWorkflowGuideModal()">View Visual Diagram</button>
+        </div>
+        <div class="card-body">
+          <div class="workflow-guide-grid">
+            <div class="workflow-step-card">
+              <div>
+                <div class="badge badge-navy mb-8">Step 1 • Estimate</div>
+                <div class="fw-700 text-sm mb-8">Glass or Aluminium Calculator</div>
+                <p class="text-xs text-secondary">Pick product &amp; thickness, enter dimensions (Feet/Inches/mm) and qty, then click <strong>Generate Quotation</strong>. Items transfer automatically into the Quotation Builder.</p>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-glass-calculator')">Glass Calc</button>
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-aluminium-calculator')">Alu Calc</button>
+              </div>
+            </div>
+            <div class="workflow-step-card">
+              <div>
+                <div class="badge badge-navy mb-8">Step 2 • Build &amp; Save</div>
+                <div class="fw-700 text-sm mb-8">Quotation Generator &rarr; Saved List</div>
+                <p class="text-xs text-secondary">Select or register a customer, add Labour/Transport/GST, and click <strong>Save Quotation</strong>. Every saved quotation appears in <strong>Quotation Management</strong> and the <strong>Customer’s Profile</strong>.</p>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotation-edit')">Open Builder</button>
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotations')">Quotation Mgmt</button>
+              </div>
+            </div>
+            <div class="workflow-step-card">
+              <div>
+                <div class="badge badge-success mb-8">Step 3 • Invoice &amp; Pay</div>
+                <div class="fw-700 text-sm mb-8">Convert to Invoice &rarr; Payment Mgmt</div>
+                <p class="text-xs text-secondary">Click <strong>Convert to Invoice</strong> to create an A4 Tax Invoice (PDF / WhatsApp). Record Cash/UPI payments in <strong>Payment Management</strong> to auto-update balances.</p>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-invoices')">Invoices</button>
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-payments')">Payments</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-4 mb-24">
         <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-products')"><span class="stat-label">Total Products</span><span class="stat-value tabular-nums">${state.products.length}</span></div>
         <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-quotations')"><span class="stat-label">Total Quotations</span><span class="stat-value tabular-nums">${state.quotations.length}</span></div>
@@ -348,6 +432,7 @@
             <option value="">All Categories</option>
             ${Object.keys(state.productCategories).map((c) => `<option value="${esc(c)}" ${cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
           </select>
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.resetAdminProductFilters()">Reset</button>
         </div>
         <button class="btn btn-primary" onclick="ApexAdmin.openProductForm(null)">+ Add New Product</button>
       </div>
@@ -615,6 +700,7 @@
         <div class="flex-gap">
           <input data-focus-id="adm-prj-search" class="form-control" style="width:260px" placeholder="Search portfolio projects..." value="${esc(ApexApp.ui.adminProjectSearch || '')}"
             oninput="ApexApp.ui.adminProjectSearch = this.value; ApexApp.render();">
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.resetAdminProjectFilters()">Reset</button>
           <button class="btn btn-outline" onclick="ApexApp.navigate('admin-categories')">Manage Project Categories</button>
         </div>
         <button class="btn btn-primary" onclick="ApexAdmin.openProjectForm(null)">+ Add New Project</button>
@@ -1117,6 +1203,7 @@
             <option value="name" ${f.sort === 'name' ? 'selected' : ''}>Name A–Z</option>
             <option value="value" ${f.sort === 'value' ? 'selected' : ''}>Highest Business Value</option>
           </select>
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.resetAdminCustomerFilters()">Reset</button>
         </div>
         <button class="btn btn-primary" onclick="ApexAdmin.openCustomerRegForm(null)">+ Add New Customer</button>
       </div>
@@ -1666,6 +1753,7 @@
             ${state.customers.map((c) => `<option value="${esc(c.id)}" ${f.customerId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
           </select>
           <input type="date" class="form-control" style="width:155px" value="${esc(f.date)}" onchange="ApexApp.ui.adminQuotFilters.date = this.value; ApexApp.render();">
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.resetAdminQuotFilters()">Reset</button>
         </div>
         <button class="btn btn-primary" onclick="ApexQuote.resetQuotationDraft(); ApexApp.navigate('admin-quotation-edit')">+ Create Quotation</button>
       </div>
@@ -1756,6 +1844,7 @@
             <option value="">All Customers</option>
             ${state.customers.map((c) => `<option value="${esc(c.id)}" ${f.customerId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
           </select>
+          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.resetAdminInvFilters()">Reset</button>
         </div>
       </div>
 
@@ -2191,13 +2280,26 @@
 
         <div>
           <div class="card mb-24">
-            <div class="card-header"><span class="card-title">Role &amp; Permission Simulation</span></div>
+            <div class="card-header"><span class="card-title">Admin Login Credentials</span></div>
             <div class="card-body">
-              <p class="text-sm text-secondary mb-12">Test how permissions affect Invoice Editing and Manual Price Overrides across the application.</p>
-              <select class="form-control mb-12" onchange="ApexAdmin.switchRole(this.value)">
-                <option value="owner" ${s.currentRole === 'owner' ? 'selected' : ''}>Business Owner (Full Edit &amp; Override Permissions)</option>
-                <option value="staff" ${s.currentRole === 'staff' ? 'selected' : ''}>Sales Staff (Cannot Override Catalog Prices or Edit Invoices)</option>
-              </select>
+              <p class="text-sm text-secondary mb-12">Only Admin can sign in to the Admin Portal using this Mobile Number or Email and Password.</p>
+              <form onsubmit="ApexAdmin.saveAdminCredentials(event)">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Admin Mobile No <span class="req">*</span></label>
+                    <input class="form-control" id="adm-cred-mobile" required value="${esc((s.adminCredentials && s.adminCredentials.mobile) || '9537272718')}">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Admin Email <span class="req">*</span></label>
+                    <input type="email" class="form-control" id="adm-cred-email" required value="${esc((s.adminCredentials && s.adminCredentials.email) || 'tusharparekh222@gmail.com')}">
+                  </div>
+                  <div class="form-group full">
+                    <label class="form-label">Admin Password <span class="req">*</span></label>
+                    <input type="password" class="form-control" id="adm-cred-pass" required value="${esc((s.adminCredentials && s.adminCredentials.password) || 'Tushar@4262')}">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-12">Update Admin Login Credentials</button>
+              </form>
             </div>
           </div>
 
@@ -2229,6 +2331,21 @@
     ApexApp.render();
   }
 
+  function saveAdminCredentials(e) {
+    e.preventDefault();
+    const mobile = document.getElementById('adm-cred-mobile').value.trim();
+    const email = document.getElementById('adm-cred-email').value.trim();
+    const password = document.getElementById('adm-cred-pass').value;
+    if (!mobile || !email || !password) {
+      showToast('All Admin credential fields are required.', 'error');
+      return;
+    }
+    ApexApp.state.settings.adminCredentials = { mobile, email, password };
+    saveState(ApexApp.state);
+    showToast('Admin login credentials updated!', 'success');
+    ApexApp.render();
+  }
+
   function switchRole(role) {
     ApexApp.state.settings.currentRole = role;
     saveState(ApexApp.state);
@@ -2236,11 +2353,72 @@
     ApexApp.render();
   }
 
+  function resetAdminProductFilters() {
+    ApexApp.ui.adminProductSearch = '';
+    ApexApp.ui.adminProductCat = '';
+    ApexApp.render();
+  }
+
+  function resetAdminProjectFilters() {
+    ApexApp.ui.adminProjectSearch = '';
+    ApexApp.render();
+  }
+
+  function resetAdminCustomerFilters() {
+    ApexApp.ui.customerFilters = { search: '', type: '', sort: 'recent', page: 1 };
+    ApexApp.render();
+  }
+
+  function resetAdminQuotFilters() {
+    ApexApp.ui.adminQuotFilters = { search: '', status: '', customerId: '', date: '' };
+    ApexApp.render();
+  }
+
+  function resetAdminInvFilters() {
+    ApexApp.ui.adminInvFilters = { search: '', status: '', customerId: '' };
+    ApexApp.render();
+  }
+
+  function openWorkflowGuideModal() {
+    openModal({
+      title: 'Step-by-Step Admin & Quotation Workflow Guide',
+      wide: true,
+      bodyHtml: `
+        <div class="mb-16" style="border:1px solid var(--silver-200);border-radius:8px;overflow:hidden;background:#fff">
+          <img src="assets/images/workflow-guide.jpg" alt="6-Step Quotation to Payment Workflow Flowchart" style="width:100%;height:auto;display:block">
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="demo-banner">
+            <div><strong>1. Glass / Alu Calculator:</strong> Calculate dimensions &rarr; click <em>Generate Quotation</em>. This pushes items into the Quotation Generator (not saved yet until you pick a customer and click Save).</div>
+          </div>
+          <div class="demo-banner">
+            <div><strong>2. Quotation Generator &rarr; Quotation Management:</strong> Pick/register Customer, add charges &amp; GST, click <em>Save Quotation</em>. All saved quotes (Draft, Sent, Accepted, Converted) show in <strong>Quotation Management</strong> &amp; the Customer's Profile.</div>
+          </div>
+          <div class="demo-banner">
+            <div><strong>3. Convert to Invoice:</strong> Click <em>Convert to Invoice</em> from Quotation Generator or Quotation Management to generate an A4 Tax Invoice (PDF / Print / WhatsApp).</div>
+          </div>
+          <div class="demo-banner">
+            <div><strong>4. Payments &amp; Pricing:</strong> Record payments in <strong>Payment Management</strong> (updates Invoice &amp; Customer balances). Edit product rates anytime in <strong>Pricing Management</strong>.</div>
+          </div>
+        </div>
+      `,
+      footerHtml: `<button class="btn btn-primary" onclick="ApexUI.closeModal()">Got It</button>`
+    });
+  }
+
   global.ApexAdmin = {
+    resetAdminProductFilters,
+    resetAdminProjectFilters,
+    resetAdminCustomerFilters,
+    resetAdminQuotFilters,
+    resetAdminInvFilters,
+    openWorkflowGuideModal,
     renderAdminShell,
     renderAdminLogin,
+    toggleLoginPassword,
     loginAdmin,
     logoutAdmin,
+    saveAdminCredentials,
     renderAdminDashboard,
     renderAdminProducts,
     openProductForm,

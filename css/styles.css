@@ -1222,6 +1222,74 @@ table.data-table tbody tr:hover { background: rgba(239, 246, 255, 0.55); }
 .toast.error { border-left-color: #EF4444; }
 .toast.warning { border-left-color: #F59E0B; }
 
+/* Floating Scroll-to-Top (Bottom Up) Button */
+.scroll-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 1400;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(10, 26, 47, 0.28);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-spring), visibility 0.25s ease;
+}
+
+.scroll-top-btn.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 14px 32px rgba(15, 39, 68, 0.36);
+}
+
+.scroll-top-btn:active {
+  transform: scale(0.92);
+}
+
+/* Admin Step-by-Step Workflow Guide Cards */
+.workflow-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.workflow-step-card {
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid var(--silver-200);
+  border-left: 4px solid var(--blue-600);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.workflow-step-card:hover {
+  border-color: var(--blue-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass);
+}
+
+@media (max-width: 960px) {
+  .workflow-guide-grid { grid-template-columns: 1fr; }
+}
+
 /* ==========================================================================
    FOOTER (DARK GLASS)
    ========================================================================== */

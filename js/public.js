@@ -477,6 +477,9 @@
     return `
       <section class="section-sm">
         <div class="container">
+          <div class="mb-12">
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('home')">&larr; Back</button>
+          </div>
           <div class="section-header mb-16">
             <div>
               <span class="section-eyebrow">Catalogue</span>
@@ -581,7 +584,7 @@
       <section class="section-sm">
         <div class="container">
           <div class="mb-16">
-            <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('products')">&larr; Back to Product Catalogue</button>
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('products')">&larr; Back</button>
           </div>
 
           <div class="card">
@@ -718,6 +721,9 @@
     return `
       <section class="section-sm">
         <div class="container">
+          <div class="mb-12">
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('home')">&larr; Back</button>
+          </div>
           <div class="section-header mb-16">
             <div>
               <span class="section-eyebrow">Project Portfolio</span>
@@ -802,7 +808,7 @@
       <section class="section-sm">
         <div class="container">
           <div class="mb-16">
-            <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('projects')">&larr; Back to Project Portfolio</button>
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('projects')">&larr; Back</button>
           </div>
 
           <div class="card">
@@ -1655,6 +1661,9 @@
     return `
       <section class="section-sm">
         <div class="container">
+          <div class="mb-12">
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('home')">&larr; Back</button>
+          </div>
           <div class="section-header mb-24">
             <div>
               <span class="section-eyebrow">About Our Company</span>
@@ -1729,6 +1738,9 @@
     return `
       <section class="section-sm">
         <div class="container">
+          <div class="mb-12">
+            <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('home')">&larr; Back</button>
+          </div>
           <div class="section-header mb-24">
             <div>
               <span class="section-eyebrow">Contact Us</span>

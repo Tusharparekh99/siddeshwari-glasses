@@ -69,9 +69,12 @@
                   <div class="form-grid mb-16">
                     <div class="form-group">
                       <label class="form-label">Search Existing Customer (Name / Mobile / ID)</label>
-                      <input data-focus-id="qt-cust-search" class="form-control" placeholder="Search Rahul Patel, 9876543210, CUST-0001..."
-                        value="${esc(ApexApp.ui.quotCustomerSearch || '')}"
-                        oninput="ApexApp.ui.quotCustomerSearch = this.value; ApexApp.render();">
+                      <div class="flex-gap">
+                        <input data-focus-id="qt-cust-search" class="form-control" style="flex:1" placeholder="Search Rahul Patel, 9876543210, CUST-0001..."
+                          value="${esc(ApexApp.ui.quotCustomerSearch || '')}"
+                          oninput="ApexApp.ui.quotCustomerSearch = this.value; ApexApp.render();">
+                        ${ApexApp.ui.quotCustomerSearch ? `<button type="button" class="btn btn-outline btn-sm" onclick="ApexApp.ui.quotCustomerSearch=''; ApexApp.render();">Reset</button>` : ''}
+                      </div>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Select Registered Customer <span class="req">*</span></label>
@@ -902,11 +905,6 @@
               <span class="tabular-nums">${formatINR(totals.grandTotal)}</span>
             </div>
           </div>
-        </div>
-
-        <div class="a4-signatures">
-          <div class="sig-box">Customer Signature</div>
-          <div class="sig-box" style="text-align:right">For ${esc(s.companyName)} — Authorised Signatory</div>
         </div>
       </div>
     `;

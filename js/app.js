@@ -106,7 +106,13 @@
     adminInvFilters: { search: '', status: '', customerId: '' }
   };
 
-  function navigate(route, params = {}) {
+  const historyStack = [];
+
+  function navigate(route, params = {}, pushHistory = true) {
+    if (pushHistory && ui.route && (ui.route !== route || JSON.stringify(ui.params) !== JSON.stringify(params))) {
+      historyStack.push({ route: ui.route, params: Object.assign({}, ui.params) });
+      if (historyStack.length > 30) historyStack.shift();
+    }
     ui.route = route;
     ui.params = params;
     ui.animateAdminEnter = true;
@@ -125,6 +131,30 @@
     const shell = document.getElementById('app-viewport-shell');
     if (shell) shell.scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function goBack(fallbackRoute) {
+    if (historyStack.length > 0) {
+      const prev = historyStack.pop();
+      navigate(prev.route, prev.params || {}, false);
+      return;
+    }
+    const defaultTarget = fallbackRoute || (ui.route.startsWith('admin-') ? 'admin-dashboard' : 'home');
+    navigate(defaultTarget, {}, false);
+  }
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setupScrollTopButton() {
+    const updateBtn = () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (!btn) return;
+      btn.classList.toggle('visible', window.scrollY > 200);
+    };
+    window.addEventListener('scroll', updateBtn, { passive: true });
+    updateBtn();
   }
 
   function resetDemoData() {
@@ -163,8 +193,19 @@
     const r = ui.route;
     const p = ui.params || {};
 
+    const isAdminRoute = r.startsWith('admin-') || ['invoice-preview', 'glass-calculator', 'aluminium-calculator', 'quotation-generator'].includes(r);
+    if (isAdminRoute && r !== 'admin-login' && !ApexApp.state.settings.adminLoggedIn) {
+      ui.pendingAdminRoute = { route: r, params: p };
+      root.innerHTML = ApexAdmin.renderAdminLogin();
+      return;
+    }
+
     // Admin routes
     if (r === 'admin-login') {
+      if (ApexApp.state.settings.adminLoggedIn) {
+        root.innerHTML = ApexAdmin.renderAdminDashboard();
+        return;
+      }
       root.innerHTML = ApexAdmin.renderAdminLogin();
       return;
     }
@@ -323,7 +364,10 @@
     }
     ui.animateAdminEnter = true;
     ui.animatePublicEnter = true;
-    if (!isHashChange) setupClickRipples();
+    if (!isHashChange) {
+      setupClickRipples();
+      setupScrollTopButton();
+    }
     render();
     ui.animateAdminEnter = false;
     ui.animatePublicEnter = false;
@@ -334,6 +378,8 @@
     state,
     ui,
     navigate,
+    goBack,
+    scrollToTop,
     playOpeningAnimation,
     resetDemoData,
     render

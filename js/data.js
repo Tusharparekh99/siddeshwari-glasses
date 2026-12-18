@@ -4,7 +4,7 @@
    ========================================================================== */
 
 (function (global) {
-  const STORAGE_KEY = 'siddeshwari_glass_alu_prototype_v1';
+  const STORAGE_KEY = 'siddeshwari_glass_alu_prototype_v3';
 
   const IMG = {
     hero: 'assets/images/hero-architecture.jpg',
@@ -35,8 +35,13 @@
         defaultLabourCharge: 1800,
         defaultInstallationCharge: 2200,
         defaultTransportCharge: 950,
-        currentRole: 'owner', // 'owner' | 'staff'
-        adminLoggedIn: true
+        currentRole: 'owner',
+        adminLoggedIn: false,
+        adminCredentials: {
+          mobile: '9537272718',
+          email: 'tusharparekh222@gmail.com',
+          password: 'Tushar@4262'
+        }
       },
 
       productCategories: {
