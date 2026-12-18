@@ -1,52 +1,13 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - MAIN APPLICATION CONTROLLER, ROUTER & PRESENTER BAR
+   SIDDESHWARI GLASS & ALUMINIUM - MAIN APPLICATION CONTROLLER, ROUTER & PRESENTER BAR
    ========================================================================== */
 
 (function (global) {
-  const SCREENS = [
-    { group: 'Public Website (Screens 1–10)', items: [
-      { label: '1. Desktop Home Page', route: 'home', viewport: 'desktop' },
-      { label: '2. Mobile Home Page (390px)', route: 'home', viewport: 'mobile' },
-      { label: '3. Product Catalogue', route: 'products' },
-      { label: '4. Product Details Page', route: 'product-detail', params: { id: 'PRD-G02' } },
-      { label: '5. Our Previous Work / Gallery', route: 'projects' },
-      { label: '6. Project Category Filters', route: 'projects', presetFilter: 'Glass Work' },
-      { label: '7. Individual Project Details', route: 'project-detail', params: { id: 'PRJ-001' } },
-      { label: '8. About Us', route: 'about' },
-      { label: '9. Contact Us', route: 'contact' }
-    ]},
-    { group: 'Admin & CRM Portal (Screens 11–32)', items: [
-      { label: '11. Admin Login', route: 'admin-login' },
-      { label: '12. Admin Dashboard Overview', route: 'admin-dashboard' },
-      { label: '13. Glass Price Calculator (Admin)', route: 'admin-glass-calculator' },
-      { label: '14. Aluminium Price Calculator (Admin)', route: 'admin-aluminium-calculator' },
-      { label: '15. Combined Quotation Generator', route: 'admin-quotation-edit' },
-      { label: '16. Invoice Preview (A4)', route: 'invoice-preview', params: { id: 'INV-2026-001' } },
-      { label: '17. Product Management', route: 'admin-products' },
-      { label: '18. Add/Edit Product Form', route: 'admin-product-form' },
-      { label: '19. Project Portfolio Management', route: 'admin-projects' },
-      { label: '20. Add New Project (Multi-Image)', route: 'admin-project-form' },
-      { label: '21. Category & Subcategory Mgmt', route: 'admin-categories' },
-      { label: '22. Customer Registration Form', route: 'admin-customer-new' },
-      { label: '23. All Customers Listing', route: 'admin-customers' },
-      { label: '24. Individual Customer Profile', route: 'admin-customer', params: { id: 'CUST-0001' }, tab: 'overview' },
-      { label: '25. Customer Complete History', route: 'admin-customer', params: { id: 'CUST-0001' }, tab: 'overview' },
-      { label: '26. Customer Quote & Invoice History', route: 'admin-customer', params: { id: 'CUST-0001' }, tab: 'quotations' },
-      { label: '27. Customer Project & Payment History', route: 'admin-customer', params: { id: 'CUST-0001' }, tab: 'projects' },
-      { label: '28. Quotation Management', route: 'admin-quotations' },
-      { label: '29. Invoice Management', route: 'admin-invoices' },
-      { label: '30. Payment Management', route: 'admin-payments' },
-      { label: '31. Pricing Management', route: 'admin-pricing' },
-      { label: '32. Admin Settings', route: 'admin-settings' }
-    ]}
-  ];
-
   const state = ApexData.loadState();
 
   const ui = {
     route: 'home',
     params: {},
-    viewport: 'desktop', // 'desktop' | 'tablet' | 'mobile'
     adminSidebarOpen: false,
     animateAdminEnter: true,
     animatePublicEnter: true,
@@ -145,71 +106,6 @@
     adminInvFilters: { search: '', status: '', customerId: '' }
   };
 
-  function renderProtoBar() {
-    const isAdmin = ui.route.startsWith('admin-') || ['invoice-preview', 'glass-calculator', 'aluminium-calculator', 'quotation-generator'].includes(ui.route);
-    return `
-      <div class="proto-bar no-print">
-        <div class="proto-bar-left">
-          <span class="proto-badge">Interactive UI/UX Prototype</span>
-          <label for="proto-screen-jump" style="color:#9AA5B4">Jump to Screen:</label>
-          <select id="proto-screen-jump" class="proto-select" onchange="ApexApp.jumpToScreen(this.value)">
-            <option value="">-- Select Any of 32 Screens --</option>
-            ${SCREENS.map((grp, gIdx) => `
-              <optgroup label="${ApexUI.esc(grp.group)}">
-                ${grp.items.map((it, iIdx) => `
-                  <option value="${gIdx}:${iIdx}" ${it.route === ui.route ? 'selected' : ''}>${ApexUI.esc(it.label)}</option>
-                `).join('')}
-              </optgroup>
-            `).join('')}
-          </select>
-        </div>
-
-        <div class="proto-bar-right">
-          <div class="proto-viewport-group" title="Simulate Responsive Layouts">
-            <button class="proto-btn ${ui.viewport === 'desktop' ? 'active' : ''}" onclick="ApexApp.setViewport('desktop')">Desktop</button>
-            <button class="proto-btn ${ui.viewport === 'tablet' ? 'active' : ''}" onclick="ApexApp.setViewport('tablet')">Tablet</button>
-            <button class="proto-btn ${ui.viewport === 'mobile' ? 'active' : ''}" onclick="ApexApp.setViewport('mobile')">Mobile</button>
-          </div>
-          <button class="proto-btn ${!isAdmin ? 'active' : ''}" onclick="ApexApp.navigate('home')">Public Site</button>
-          <button class="proto-btn ${isAdmin ? 'active' : ''}" onclick="ApexApp.navigate('admin-dashboard')">Admin Dashboard</button>
-          <button class="proto-btn" onclick="ApexApp.playOpeningAnimation()" title="Replay Glass Curtain Opening Animation">Replay Intro</button>
-          <button class="proto-btn" onclick="ApexApp.resetDemoData()" title="Reset demo records">Reset Demo</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function jumpToScreen(val) {
-    if (!val) return;
-    const [gIdx, iIdx] = val.split(':').map(Number);
-    const item = SCREENS[gIdx] && SCREENS[gIdx].items[iIdx];
-    if (!item) return;
-
-    if (item.viewport) setViewport(item.viewport, false);
-    if (item.presetFilter) ui.projectFilters.mainCategory = item.presetFilter;
-    if (item.tab) ui.customerProfileTab = item.tab;
-    if (item.route === 'admin-product-form' && !ui.productFormDraft) {
-      ApexAdmin.openProductForm(null);
-      return;
-    }
-    if (item.route === 'admin-project-form' && !ui.projectFormDraft) {
-      ApexAdmin.openProjectForm(null);
-      return;
-    }
-    if (item.route === 'admin-customer-new' && !ui.customerFormDraft) {
-      ApexAdmin.openCustomerRegForm(null);
-      return;
-    }
-    navigate(item.route, item.params || {});
-  }
-
-  function setViewport(mode, rerender = true) {
-    ui.viewport = mode;
-    document.body.classList.remove('preview-desktop', 'preview-tablet', 'preview-mobile');
-    document.body.classList.add(`preview-${mode}`);
-    if (rerender) render();
-  }
-
   function navigate(route, params = {}) {
     ui.route = route;
     ui.params = params;
@@ -243,9 +139,6 @@
     const selStart = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
     const selEnd = active && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
 
-    const barEl = document.getElementById('proto-bar-root');
-    if (barEl) barEl.innerHTML = renderProtoBar();
-
     const root = document.getElementById('app-viewport-shell');
     if (!root) return;
 
@@ -258,7 +151,7 @@
       const nextEl = root.querySelector(`[data-focus-id="${focusKey}"]`);
       if (nextEl) {
         nextEl.focus({ preventScroll: true });
-        if (selStart != null && typeof nextEl.setSelectionRange === 'function') {
+        if (nextEl.type !== 'number' && selStart != null && typeof nextEl.setSelectionRange === 'function') {
           try { nextEl.setSelectionRange(selStart, selEnd); } catch (e) {}
         }
       }
@@ -441,8 +334,6 @@
     state,
     ui,
     navigate,
-    setViewport,
-    jumpToScreen,
     playOpeningAnimation,
     resetDemoData,
     render

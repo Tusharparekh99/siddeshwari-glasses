@@ -1,5 +1,5 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - ADMIN DASHBOARD & CRM MODULES (SCREENS 14-32)
+   SIDDESHWARI GLASS & ALUMINIUM - ADMIN DASHBOARD & CRM MODULES (SCREENS 14-32)
    ========================================================================== */
 
 (function (global) {
@@ -67,11 +67,12 @@
             <div class="flex-gap">
               <button class="btn btn-outline btn-sm admin-mobile-toggle" onclick="ApexApp.ui.adminSidebarOpen = !ApexApp.ui.adminSidebarOpen; ApexApp.render();">Menu</button>
               <div>
-                <div style="font-weight:800;font-size:1.08rem;color:var(--navy-900)">${esc(pageTitle)}</div>
-                <div class="text-xs text-muted">Prototype Mode • Role: <strong>${s.currentRole === 'owner' ? 'Business Owner' : 'Sales Staff'}</strong></div>
+                <div style="font-weight:800;font-size:1.1rem;color:var(--navy-900)">${esc(pageTitle)}</div>
+                <div class="text-xs text-muted">Role: <strong>${s.currentRole === 'owner' ? 'Business Owner' : 'Sales Staff'}</strong></div>
               </div>
             </div>
             <div class="flex-gap">
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('home')">Public Site</button>
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customer-new')">+ New Customer</button>
               <button class="btn btn-primary btn-sm" onclick="ApexQuote.resetQuotationDraft(); ApexApp.navigate('admin-quotation-edit')">+ New Quotation</button>
             </div>
@@ -91,7 +92,7 @@
   function renderAdminLogin() {
     const s = ApexApp.state.settings;
     return `
-      <section class="section" style="min-height:calc(100vh - 44px);display:flex;align-items:center;justify-content:center;background:var(--navy-900)">
+      <section class="section" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy-900)">
         <div class="card" style="width:100%;max-width:440px">
           <div class="card-body" style="padding:32px">
             <div class="flex-gap mb-16">
@@ -107,7 +108,7 @@
             <form onsubmit="ApexAdmin.loginAdmin(event)">
               <div class="form-group mb-12">
                 <label class="form-label">Admin Email / Username</label>
-                <input class="form-control" required value="owner@apexglassalu.demo">
+                <input class="form-control" required value="owner@siddeshwariglassalu.demo">
               </div>
               <div class="form-group mb-16">
                 <label class="form-label">Password</label>
@@ -180,13 +181,13 @@
 
     const html = `
       <div class="grid-4 mb-24">
-        <div class="stat-card"><span class="stat-label">Total Products</span><span class="stat-value tabular-nums">${state.products.length}</span></div>
-        <div class="stat-card"><span class="stat-label">Total Quotations</span><span class="stat-value tabular-nums">${state.quotations.length}</span></div>
-        <div class="stat-card"><span class="stat-label">Total Invoices</span><span class="stat-value tabular-nums">${state.invoices.length}</span></div>
-        <div class="stat-card"><span class="stat-label">Registered Customers</span><span class="stat-value tabular-nums">${state.customers.length}</span></div>
-        <div class="stat-card"><span class="stat-label">Completed Projects</span><span class="stat-value tabular-nums" style="color:var(--success)">${completedProjects}</span></div>
-        <div class="stat-card"><span class="stat-label">Pending Projects</span><span class="stat-value tabular-nums" style="color:var(--warning)">${pendingProjects}</span></div>
-        <div class="stat-card" style="grid-column:span 2"><span class="stat-label">Total Outstanding Payments</span><span class="stat-value tabular-nums" style="color:var(--danger)">${formatINR(totalOutstanding)}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-products')"><span class="stat-label">Total Products</span><span class="stat-value tabular-nums">${state.products.length}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-quotations')"><span class="stat-label">Total Quotations</span><span class="stat-value tabular-nums">${state.quotations.length}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-invoices')"><span class="stat-label">Total Invoices</span><span class="stat-value tabular-nums">${state.invoices.length}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-customers')"><span class="stat-label">Registered Customers</span><span class="stat-value tabular-nums">${state.customers.length}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-projects')"><span class="stat-label">Completed Projects</span><span class="stat-value tabular-nums" style="color:var(--success)">${completedProjects}</span></div>
+        <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-projects')"><span class="stat-label">Pending Projects</span><span class="stat-value tabular-nums" style="color:var(--warning)">${pendingProjects}</span></div>
+        <div class="stat-card" style="grid-column:span 2;cursor:pointer" onclick="ApexApp.navigate('admin-payments')"><span class="stat-label">Total Outstanding Payments</span><span class="stat-value tabular-nums" style="color:var(--danger)">${formatINR(totalOutstanding)}</span></div>
       </div>
 
       <div class="grid-2 mb-24">

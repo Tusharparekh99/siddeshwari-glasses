@@ -1,10 +1,10 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - STATE MANAGEMENT & REALISTIC DEMO DATA
+   SIDDESHWARI GLASS & ALUMINIUM - STATE MANAGEMENT & REALISTIC DEMO DATA
    All sample prices & records are clearly marked as illustrative demo data.
    ========================================================================== */
 
 (function (global) {
-  const STORAGE_KEY = 'apex_glass_alu_prototype_v1';
+  const STORAGE_KEY = 'siddeshwari_glass_alu_prototype_v1';
 
   const IMG = {
     hero: 'assets/images/hero-architecture.jpg',
@@ -20,15 +20,15 @@
   function getInitialState() {
     return {
       settings: {
-        companyName: 'Apex Glass & Aluminium Co.',
+        companyName: 'Siddeshwari Glass & Aluminium Co.',
         tagline: 'Architectural Glass & Precision Aluminium Solutions',
         address: 'Plot 42, SG Highway Industrial Estate, Near Makarba Crossing, Ahmedabad, Gujarat 380054',
         phone: '+91 98250 44120',
         whatsapp: '919825044120',
-        email: 'sales@apexglassalu.demo',
+        email: 'sales@siddeshwariglassalu.demo',
         gstin: '24AABCA8492K1Z5',
         businessHours: 'Mon – Sat: 9:00 AM – 7:00 PM | Sun: By Appointment',
-        upiId: 'apexglass@okaxis',
+        upiId: 'siddeshwariglass@okaxis',
         bankDetails: 'HDFC Bank, SG Highway Branch | A/C: 50200048192034 | IFSC: HDFC0001245',
         terms: '1. All dimensions verified on site prior to toughening/fabrication.\n2. 50% advance with order confirmation; balance before dispatch.\n3. Goods once cut or toughened to custom sizes cannot be returned.\n4. Illustrative prototype terms for client presentation.',
         defaultGstPercent: 18,

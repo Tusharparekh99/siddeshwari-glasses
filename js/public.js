@@ -1,5 +1,5 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - PUBLIC WEBSITE SCREENS & CALCULATORS
+   SIDDESHWARI GLASS & ALUMINIUM - PUBLIC WEBSITE SCREENS & CALCULATORS
    ========================================================================== */
 
 (function (global) {
@@ -37,6 +37,7 @@
             </nav>
 
             <div class="header-actions-desktop">
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-dashboard')">Admin Portal</button>
               <a class="btn btn-whatsapp btn-sm" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
             </div>
 
@@ -52,6 +53,7 @@
               ${navItems.map((item) => `
                 <a class="nav-link ${activeRoute === item.id ? 'active' : ''}" onclick="ApexPublic.toggleMobileMenu(false); ApexApp.navigate('${item.id}')">${item.label}</a>
               `).join('')}
+              <a class="nav-link" onclick="ApexPublic.toggleMobileMenu(false); ApexApp.navigate('admin-dashboard')">Admin &amp; CRM Portal</a>
               <a class="btn btn-whatsapp btn-sm mt-8" href="${waUrl}" target="_blank" rel="noopener">Contact on WhatsApp</a>
             </div>
           </div>
@@ -968,36 +970,38 @@
                     <div class="form-group">
                       <label class="form-label">Rate per Sq. Ft. (Auto-Fetched)</label>
                       <input class="form-control tabular-nums" readonly value="${formatINR(autoRate)}">
+                      <span class="field-hint">To modify this rate, edit in <a style="color:var(--blue-600);font-weight:600;cursor:pointer;text-decoration:underline" onclick="ApexApp.navigate('admin-pricing')">Pricing Management</a></span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Width (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input data-focus-id="gc-w" type="number" step="any" min="0.01" class="form-control ${errors.width ? 'error' : ''}" value="${esc(draft.width)}" oninput="ApexPublic.updateGlassDraft('width', this.value)">
-                      ${errors.width ? `<span class="field-error">${errors.width}</span>` : ''}
+                      <input id="gc-w-input" type="number" step="any" min="0.01" class="form-control ${errors.width ? 'error' : ''}" value="${esc(draft.width)}" oninput="ApexPublic.updateGlassNumeric('width', this.value)">
+                      <span id="err-gc-width" class="field-error" style="${errors.width ? '' : 'display:none'}">${errors.width || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Height (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input data-focus-id="gc-h" type="number" step="any" min="0.01" class="form-control ${errors.height ? 'error' : ''}" value="${esc(draft.height)}" oninput="ApexPublic.updateGlassDraft('height', this.value)">
-                      ${errors.height ? `<span class="field-error">${errors.height}</span>` : ''}
+                      <input id="gc-h-input" type="number" step="any" min="0.01" class="form-control ${errors.height ? 'error' : ''}" value="${esc(draft.height)}" oninput="ApexPublic.updateGlassNumeric('height', this.value)">
+                      <span id="err-gc-height" class="field-error" style="${errors.height ? '' : 'display:none'}">${errors.height || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Quantity (Pieces) <span class="req">*</span></label>
-                      <input data-focus-id="gc-q" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateGlassDraft('quantity', this.value)">
-                      ${errors.quantity ? `<span class="field-error">${errors.quantity}</span>` : ''}
+                      <input id="gc-q-input" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateGlassNumeric('quantity', this.value)">
+                      <span id="err-gc-qty" class="field-error" style="${errors.quantity ? '' : 'display:none'}">${errors.quantity || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Additional Charges (₹, optional)</label>
-                      <input data-focus-id="gc-ex" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateGlassDraft('additionalCharges', this.value)">
-                      ${errors.additionalCharges ? `<span class="field-error">${errors.additionalCharges}</span>` : '<span class="field-hint">E.g. polishing, cutouts, beveling</span>'}
+                      <input id="gc-ex-input" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateGlassNumeric('additionalCharges', this.value)">
+                      <span id="err-gc-extra" class="field-error" style="${errors.additionalCharges ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
+                      ${!errors.additionalCharges ? '<span class="field-hint">E.g. polishing, cutouts, beveling</span>' : ''}
                     </div>
                     <div class="form-group">
                       <label class="form-label">Discount (₹, optional)</label>
-                      <input data-focus-id="gc-di" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateGlassDraft('discount', this.value)">
-                      ${errors.discount ? `<span class="field-error">${errors.discount}</span>` : ''}
+                      <input id="gc-di-input" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateGlassNumeric('discount', this.value)">
+                      <span id="err-gc-disc" class="field-error" style="${errors.discount ? '' : 'display:none'}">${errors.discount || ''}</span>
                     </div>
                   </div>
 
                   <div class="flex-gap mt-24">
-                    <button class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveGlassItem()">
+                    <button id="gc-add-btn" class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveGlassItem()">
                       ${draft.editingIndex != null ? 'Save Item Changes' : '+ Add Another Item to Estimate'}
                     </button>
                     ${draft.editingIndex != null ? `<button class="btn btn-outline" onclick="ApexPublic.cancelGlassEdit()">Cancel Edit</button>` : ''}
@@ -1048,37 +1052,97 @@
               ` : ''}
             </div>
 
-            <div class="summary-box">
-              <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Live Calculation Summary</div>
-              <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(selProd.name)}</div>
-
-              <div class="summary-line"><span>Selected Thickness</span><strong>${esc(draft.thickness)}</strong></div>
-              <div class="summary-line"><span>Dimensions</span><strong class="tabular-nums">${hasErrors ? '—' : `${w} × ${h} ${unitShort(draft.unit)}`}</strong></div>
-              <div class="summary-line"><span>Quantity</span><strong class="tabular-nums">${hasErrors ? '—' : qty}</strong></div>
-              <div class="summary-line"><span>Area per Piece</span><strong class="tabular-nums">${calc.areaPerPiece} sq. ft.</strong></div>
-              <div class="summary-line"><span>Total Glass Area</span><strong class="tabular-nums">${calc.totalArea} sq. ft.</strong></div>
-              <div class="summary-line"><span>Rate per Sq. Ft.</span><strong class="tabular-nums">${formatINR(autoRate)}</strong></div>
-              <div class="summary-line"><span>Subtotal (Area &times; Rate)</span><strong class="tabular-nums">${formatINR(calc.basePrice)}</strong></div>
-              <div class="summary-line"><span>Additional Charges</span><strong class="tabular-nums">+ ${formatINR(Math.max(0, extra))}</strong></div>
-              <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(Math.max(0, disc))}</strong></div>
-              <div class="summary-line total"><span>Current Item Total</span><span class="tabular-nums">${formatINR(finalCurrent)}</span></div>
-
-              ${items.length ? `
-                <div class="summary-line" style="border-top:1px dashed rgba(255,255,255,0.2);margin-top:10px;padding-top:12px">
-                  <span>Queued List (${items.length} item${items.length > 1 ? 's' : ''})</span>
-                  <strong class="tabular-nums" style="color:#93C5FD">${formatINR(listTotal)}</strong>
-                </div>
-              ` : ''}
-
-              <button class="btn btn-accent btn-lg mt-16" style="width:100%" onclick="ApexPublic.transferGlassToQuotation()">
-                Generate Quotation &rarr;
-              </button>
-              <p class="text-xs mt-12" style="color:#94A3B8">Illustrative Price – Actual Price May Vary. Transfers active calculation &amp; queued items into the Combined Quotation Generator.</p>
+            <div class="summary-box" id="glass-calc-summary">
+              ${buildGlassSummaryInner(selProd, draft, w, h, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal)}
             </div>
           </div>
         </div>
       </section>
     `;
+  }
+
+  function buildGlassSummaryInner(selProd, draft, w, h, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal) {
+    return `
+      <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Live Calculation Summary</div>
+      <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(selProd.name)}</div>
+
+      <div class="summary-line"><span>Selected Thickness</span><strong>${esc(draft.thickness)}</strong></div>
+      <div class="summary-line"><span>Dimensions</span><strong class="tabular-nums">${hasErrors ? '—' : `${w} × ${h} ${unitShort(draft.unit)}`}</strong></div>
+      <div class="summary-line"><span>Quantity</span><strong class="tabular-nums">${hasErrors ? '—' : qty}</strong></div>
+      <div class="summary-line"><span>Area per Piece</span><strong class="tabular-nums">${calc.areaPerPiece} sq. ft.</strong></div>
+      <div class="summary-line"><span>Total Glass Area</span><strong class="tabular-nums">${calc.totalArea} sq. ft.</strong></div>
+      <div class="summary-line"><span>Rate per Sq. Ft.</span><strong class="tabular-nums">${formatINR(autoRate)}</strong></div>
+      <div class="summary-line"><span>Subtotal (Area &times; Rate)</span><strong class="tabular-nums">${formatINR(calc.basePrice)}</strong></div>
+      <div class="summary-line"><span>Additional Charges</span><strong class="tabular-nums">+ ${formatINR(Math.max(0, extra))}</strong></div>
+      <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(Math.max(0, disc))}</strong></div>
+      <div class="summary-line total"><span>Current Item Total</span><span class="tabular-nums">${formatINR(finalCurrent)}</span></div>
+
+      ${items.length ? `
+        <div class="summary-line" style="border-top:1px dashed rgba(255,255,255,0.2);margin-top:10px;padding-top:12px">
+          <span>Queued List (${items.length} item${items.length > 1 ? 's' : ''})</span>
+          <strong class="tabular-nums" style="color:#93C5FD">${formatINR(listTotal)}</strong>
+        </div>
+      ` : ''}
+
+      <button class="btn btn-accent btn-lg mt-16" style="width:100%" onclick="ApexPublic.transferGlassToQuotation()">
+        Generate Quotation &rarr;
+      </button>
+      <p class="text-xs mt-12" style="color:#94A3B8">Illustrative Price – Actual Price May Vary. Transfers active calculation &amp; queued items into the Combined Quotation Generator.</p>
+    `;
+  }
+
+  function updateGlassNumeric(key, value) {
+    const draft = ApexApp.ui.glassCalcDraft;
+    draft[key] = value;
+
+    const glassProducts = ApexApp.state.products.filter((p) => p.mainCategory === 'Glass Products' && p.status === 'Active');
+    const selProd = glassProducts.find((p) => p.id === draft.productId) || glassProducts[0];
+    const autoRate = getProductThicknessPrice(selProd, draft.thickness);
+
+    const w = Number(draft.width);
+    const h = Number(draft.height);
+    const qty = Number(draft.quantity);
+    const extra = Number(draft.additionalCharges || 0);
+    const disc = Number(draft.discount || 0);
+
+    const errors = {
+      width: (!Number.isFinite(w) || w <= 0) ? 'Enter a valid width greater than 0.' : '',
+      height: (!Number.isFinite(h) || h <= 0) ? 'Enter a valid height greater than 0.' : '',
+      quantity: (!Number.isInteger(qty) || qty <= 0) ? 'Enter a whole quantity of 1 or more.' : '',
+      additionalCharges: (extra < 0) ? 'Additional charges cannot be negative.' : '',
+      discount: (disc < 0) ? 'Discount cannot be negative.' : ''
+    };
+    const hasErrors = Object.values(errors).some(Boolean);
+    const calc = hasErrors
+      ? { areaPerPiece: 0, totalArea: 0, basePrice: 0 }
+      : calculateGlassItem({ width: w, height: h, unit: draft.unit, quantity: qty, ratePerSqFt: autoRate });
+    const finalCurrent = Math.max(0, calc.basePrice + (extra > 0 ? extra : 0) - (disc > 0 ? disc : 0));
+    const items = ApexApp.ui.glassCalcItems;
+    const listTotal = items.reduce((s, it) => s + Number(it.finalAmount || 0), 0);
+
+    const map = [
+      ['gc-w-input', 'err-gc-width', errors.width],
+      ['gc-h-input', 'err-gc-height', errors.height],
+      ['gc-q-input', 'err-gc-qty', errors.quantity],
+      ['gc-ex-input', 'err-gc-extra', errors.additionalCharges],
+      ['gc-di-input', 'err-gc-disc', errors.discount]
+    ];
+    map.forEach(([inId, errId, msg]) => {
+      const inp = document.getElementById(inId);
+      const err = document.getElementById(errId);
+      if (inp) inp.classList.toggle('error', Boolean(msg));
+      if (err) {
+        err.textContent = msg;
+        err.style.display = msg ? '' : 'none';
+      }
+    });
+    const addBtn = document.getElementById('gc-add-btn');
+    if (addBtn) addBtn.disabled = hasErrors;
+
+    const sumBox = document.getElementById('glass-calc-summary');
+    if (sumBox && selProd) {
+      sumBox.innerHTML = buildGlassSummaryInner(selProd, draft, w, h, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal);
+    }
   }
 
   function updateGlassDraft(key, value, resetThickness = false) {
@@ -1292,31 +1356,33 @@
                     <div class="form-group">
                       <label class="form-label">Rate per Running Foot (Auto-Fetched)</label>
                       <input class="form-control tabular-nums" readonly value="${formatINR(autoRate)}">
+                      <span class="field-hint">To modify this rate, edit in <a style="color:var(--blue-600);font-weight:600;cursor:pointer;text-decoration:underline" onclick="ApexApp.navigate('admin-pricing')">Pricing Management</a></span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Length (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input data-focus-id="ac-l" type="number" step="any" min="0.01" class="form-control ${errors.length ? 'error' : ''}" value="${esc(draft.length)}" oninput="ApexPublic.updateAluDraft('length', this.value)">
-                      ${errors.length ? `<span class="field-error">${errors.length}</span>` : ''}
+                      <input id="ac-l-input" type="number" step="any" min="0.01" class="form-control ${errors.length ? 'error' : ''}" value="${esc(draft.length)}" oninput="ApexPublic.updateAluNumeric('length', this.value)">
+                      <span id="err-ac-length" class="field-error" style="${errors.length ? '' : 'display:none'}">${errors.length || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Quantity (Bars / Lengths) <span class="req">*</span></label>
-                      <input data-focus-id="ac-q" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateAluDraft('quantity', this.value)">
-                      ${errors.quantity ? `<span class="field-error">${errors.quantity}</span>` : ''}
+                      <input id="ac-q-input" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateAluNumeric('quantity', this.value)">
+                      <span id="err-ac-qty" class="field-error" style="${errors.quantity ? '' : 'display:none'}">${errors.quantity || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Additional Charges (₹, optional)</label>
-                      <input data-focus-id="ac-ex" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateAluDraft('additionalCharges', this.value)">
-                      ${errors.additionalCharges ? `<span class="field-error">${errors.additionalCharges}</span>` : '<span class="field-hint">E.g. powder coating, corner cleats</span>'}
+                      <input id="ac-ex-input" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateAluNumeric('additionalCharges', this.value)">
+                      <span id="err-ac-extra" class="field-error" style="${errors.additionalCharges ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
+                      ${!errors.additionalCharges ? '<span class="field-hint">E.g. powder coating, corner cleats</span>' : ''}
                     </div>
                     <div class="form-group">
                       <label class="form-label">Discount (₹, optional)</label>
-                      <input data-focus-id="ac-di" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateAluDraft('discount', this.value)">
-                      ${errors.discount ? `<span class="field-error">${errors.discount}</span>` : ''}
+                      <input id="ac-di-input" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateAluNumeric('discount', this.value)">
+                      <span id="err-ac-disc" class="field-error" style="${errors.discount ? '' : 'display:none'}">${errors.discount || ''}</span>
                     </div>
                   </div>
 
                   <div class="flex-gap mt-24">
-                    <button class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveAluItem()">
+                    <button id="ac-add-btn" class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveAluItem()">
                       ${draft.editingIndex != null ? 'Save Item Changes' : '+ Add Another Item to Estimate'}
                     </button>
                     ${draft.editingIndex != null ? `<button class="btn btn-outline" onclick="ApexPublic.cancelAluEdit()">Cancel Edit</button>` : ''}
@@ -1367,36 +1433,93 @@
               ` : ''}
             </div>
 
-            <div class="summary-box">
-              <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Live Calculation Summary</div>
-              <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(selProd.name)}</div>
-
-              <div class="summary-line"><span>Section Type</span><strong>${esc(draft.sectionType)}</strong></div>
-              <div class="summary-line"><span>Length per Piece</span><strong class="tabular-nums">${hasErrors ? '—' : `${len} ${unitShort(draft.unit)} (${calc.lengthPerPiece} ft)`}</strong></div>
-              <div class="summary-line"><span>Quantity</span><strong class="tabular-nums">${hasErrors ? '—' : qty}</strong></div>
-              <div class="summary-line"><span>Total Running Length</span><strong class="tabular-nums">${calc.totalLength} running ft.</strong></div>
-              <div class="summary-line"><span>Price per Running Ft.</span><strong class="tabular-nums">${formatINR(autoRate)}</strong></div>
-              <div class="summary-line"><span>Subtotal (Length &times; Rate)</span><strong class="tabular-nums">${formatINR(calc.basePrice)}</strong></div>
-              <div class="summary-line"><span>Additional Charges</span><strong class="tabular-nums">+ ${formatINR(Math.max(0, extra))}</strong></div>
-              <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(Math.max(0, disc))}</strong></div>
-              <div class="summary-line total"><span>Current Item Total</span><span class="tabular-nums">${formatINR(finalCurrent)}</span></div>
-
-              ${items.length ? `
-                <div class="summary-line" style="border-top:1px dashed rgba(255,255,255,0.2);margin-top:10px;padding-top:12px">
-                  <span>Queued List (${items.length} item${items.length > 1 ? 's' : ''})</span>
-                  <strong class="tabular-nums" style="color:#93C5FD">${formatINR(listTotal)}</strong>
-                </div>
-              ` : ''}
-
-              <button class="btn btn-accent btn-lg mt-16" style="width:100%" onclick="ApexPublic.transferAluToQuotation()">
-                Generate Quotation &rarr;
-              </button>
-              <p class="text-xs mt-12" style="color:#94A3B8">Illustrative Price – Actual Price May Vary. Transfers active calculation &amp; queued items into the Combined Quotation Generator.</p>
+            <div class="summary-box" id="alu-calc-summary">
+              ${buildAluSummaryInner(selProd, draft, len, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal)}
             </div>
           </div>
         </div>
       </section>
     `;
+  }
+
+  function buildAluSummaryInner(selProd, draft, len, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal) {
+    return `
+      <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Live Calculation Summary</div>
+      <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(selProd.name)}</div>
+
+      <div class="summary-line"><span>Section Type</span><strong>${esc(draft.sectionType)}</strong></div>
+      <div class="summary-line"><span>Length per Piece</span><strong class="tabular-nums">${hasErrors ? '—' : `${len} ${unitShort(draft.unit)} (${calc.lengthPerPiece} ft)`}</strong></div>
+      <div class="summary-line"><span>Quantity</span><strong class="tabular-nums">${hasErrors ? '—' : qty}</strong></div>
+      <div class="summary-line"><span>Total Running Length</span><strong class="tabular-nums">${calc.totalLength} running ft.</strong></div>
+      <div class="summary-line"><span>Price per Running Ft.</span><strong class="tabular-nums">${formatINR(autoRate)}</strong></div>
+      <div class="summary-line"><span>Subtotal (Length &times; Rate)</span><strong class="tabular-nums">${formatINR(calc.basePrice)}</strong></div>
+      <div class="summary-line"><span>Additional Charges</span><strong class="tabular-nums">+ ${formatINR(Math.max(0, extra))}</strong></div>
+      <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(Math.max(0, disc))}</strong></div>
+      <div class="summary-line total"><span>Current Item Total</span><span class="tabular-nums">${formatINR(finalCurrent)}</span></div>
+
+      ${items.length ? `
+        <div class="summary-line" style="border-top:1px dashed rgba(255,255,255,0.2);margin-top:10px;padding-top:12px">
+          <span>Queued List (${items.length} item${items.length > 1 ? 's' : ''})</span>
+          <strong class="tabular-nums" style="color:#93C5FD">${formatINR(listTotal)}</strong>
+        </div>
+      ` : ''}
+
+      <button class="btn btn-accent btn-lg mt-16" style="width:100%" onclick="ApexPublic.transferAluToQuotation()">
+        Generate Quotation &rarr;
+      </button>
+      <p class="text-xs mt-12" style="color:#94A3B8">Illustrative Price – Actual Price May Vary. Transfers active calculation &amp; queued items into the Combined Quotation Generator.</p>
+    `;
+  }
+
+  function updateAluNumeric(key, value) {
+    const draft = ApexApp.ui.aluCalcDraft;
+    draft[key] = value;
+
+    const aluProducts = ApexApp.state.products.filter((p) => p.mainCategory === 'Aluminium Sections' && p.status === 'Active');
+    const selProd = aluProducts.find((p) => p.id === draft.productId) || aluProducts[0];
+    const autoRate = getProductThicknessPrice(selProd, draft.sectionType);
+
+    const len = Number(draft.length);
+    const qty = Number(draft.quantity);
+    const extra = Number(draft.additionalCharges || 0);
+    const disc = Number(draft.discount || 0);
+
+    const errors = {
+      length: (!Number.isFinite(len) || len <= 0) ? 'Enter a valid length greater than 0.' : '',
+      quantity: (!Number.isInteger(qty) || qty <= 0) ? 'Enter a whole quantity of 1 or more.' : '',
+      additionalCharges: (extra < 0) ? 'Additional charges cannot be negative.' : '',
+      discount: (disc < 0) ? 'Discount cannot be negative.' : ''
+    };
+    const hasErrors = Object.values(errors).some(Boolean);
+    const calc = hasErrors
+      ? { lengthPerPiece: 0, totalLength: 0, basePrice: 0 }
+      : calculateAluminiumItem({ length: len, unit: draft.unit, quantity: qty, ratePerRunFt: autoRate });
+    const finalCurrent = Math.max(0, calc.basePrice + (extra > 0 ? extra : 0) - (disc > 0 ? disc : 0));
+    const items = ApexApp.ui.aluCalcItems;
+    const listTotal = items.reduce((s, it) => s + Number(it.finalAmount || 0), 0);
+
+    const map = [
+      ['ac-l-input', 'err-ac-length', errors.length],
+      ['ac-q-input', 'err-ac-qty', errors.quantity],
+      ['ac-ex-input', 'err-ac-extra', errors.additionalCharges],
+      ['ac-di-input', 'err-ac-disc', errors.discount]
+    ];
+    map.forEach(([inId, errId, msg]) => {
+      const inp = document.getElementById(inId);
+      const err = document.getElementById(errId);
+      if (inp) inp.classList.toggle('error', Boolean(msg));
+      if (err) {
+        err.textContent = msg;
+        err.style.display = msg ? '' : 'none';
+      }
+    });
+    const addBtn = document.getElementById('ac-add-btn');
+    if (addBtn) addBtn.disabled = hasErrors;
+
+    const sumBox = document.getElementById('alu-calc-summary');
+    if (sumBox && selProd) {
+      sumBox.innerHTML = buildAluSummaryInner(selProd, draft, len, qty, extra, disc, autoRate, calc, finalCurrent, hasErrors, items, listTotal);
+    }
   }
 
   function updateAluDraft(key, value, resetType = false) {
@@ -1544,7 +1667,7 @@
             <div class="card-body" style="padding:28px">
               <div class="product-detail-grid" style="align-items:center">
                 <div>
-                  <img src="${IMG.aboutWorkshop}" alt="Apex Glass and Aluminium Fabrication Facility" style="border-radius:8px;width:100%;height:360px;object-fit:cover">
+                  <img src="${IMG.aboutWorkshop}" alt="Siddeshwari Glass and Aluminium Fabrication Facility" style="border-radius:8px;width:100%;height:360px;object-fit:cover">
                 </div>
                 <div>
                   <h2 class="card-title mb-12" style="font-size:1.35rem">Company Introduction &amp; History</h2>
@@ -1729,6 +1852,7 @@
     contactForSimilar,
     renderGlassCalculator,
     updateGlassDraft,
+    updateGlassNumeric,
     addOrSaveGlassItem,
     editGlassItem,
     cancelAluEdit,
@@ -1738,6 +1862,7 @@
     transferGlassToQuotation,
     renderAluminiumCalculator,
     updateAluDraft,
+    updateAluNumeric,
     addOrSaveAluItem,
     editAluItem,
     removeAluItem,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - SHARED HELPERS, MATH CONVERSIONS, MODALS & ROUTER
+   SIDDESHWARI GLASS & ALUMINIUM - SHARED HELPERS, MATH CONVERSIONS, MODALS & ROUTER
    ========================================================================== */
 
 (function (global) {
@@ -148,7 +148,7 @@
   // WhatsApp Sharing Demonstration Modal (Explicitly notes PDF link approach)
   function openWhatsAppShareDemo({ customerName, customerPhone, docType, docNumber, totalAmount, summaryText }) {
     const cleanPhone = String(customerPhone || '').replace(/\D/g, '');
-    const shareUrl = `https://docs.apexglassalu.demo/share/${encodeURIComponent(docNumber)}.pdf?token=demo94a2`;
+    const shareUrl = `https://docs.siddeshwariglassalu.demo/share/${encodeURIComponent(docNumber)}.pdf?token=demo94a2`;
     const message =
 `Hello ${customerName || 'Sir/Madam'},
 

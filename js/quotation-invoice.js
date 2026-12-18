@@ -1,5 +1,5 @@
 /* ==========================================================================
-   APEX GLASS & ALUMINIUM - COMBINED QUOTATION, INVOICE & SHARING WORKFLOWS
+   SIDDESHWARI GLASS & ALUMINIUM - COMBINED QUOTATION, INVOICE & SHARING WORKFLOWS
    ========================================================================== */
 
 (function (global) {
@@ -234,33 +234,39 @@
             </div>
 
             <!-- FINAL QUOTATION SUMMARY & ACTIONS -->
-            <div class="summary-box">
-              <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Quotation Financial Summary</div>
-              <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(d.quotationNumber)}</div>
-
-              <div class="summary-line"><span>Customer</span><strong>${selectedCustomer ? esc(selectedCustomer.name) : 'Not Selected'}</strong></div>
-              <div class="summary-line"><span>Items Count</span><strong>${d.items.length}</strong></div>
-              <div class="summary-line"><span>Product Subtotal</span><strong class="tabular-nums">${formatINR(totals.productSubtotal)}</strong></div>
-              <div class="summary-line"><span>Labour Charges</span><strong class="tabular-nums">+ ${formatINR(totals.labour)}</strong></div>
-              <div class="summary-line"><span>Installation Charges</span><strong class="tabular-nums">+ ${formatINR(totals.installation)}</strong></div>
-              <div class="summary-line"><span>Transportation</span><strong class="tabular-nums">+ ${formatINR(totals.transport)}</strong></div>
-              <div class="summary-line"><span>Other Charges</span><strong class="tabular-nums">+ ${formatINR(totals.other)}</strong></div>
-              <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(totals.discount)}</strong></div>
-              <div class="summary-line"><span>GST (${totals.gstPercent}%)</span><strong class="tabular-nums">+ ${formatINR(totals.gstAmount)}</strong></div>
-              <div class="summary-line total"><span>Grand Total</span><span class="tabular-nums">${formatINR(totals.grandTotal)}</span></div>
-
-              <div class="mt-16" style="display:flex;flex-direction:column;gap:8px">
-                <button class="btn btn-accent" onclick="ApexQuote.saveCurrentQuotation()">Save Quotation to Customer History</button>
-                <button class="btn btn-outline-light" onclick="ApexQuote.previewCurrentQuotation()">Preview &amp; Print Quotation (A4)</button>
-                <button class="btn btn-whatsapp" onclick="ApexQuote.shareDraftQuotationWhatsApp()">Share on WhatsApp</button>
-                <button class="btn btn-outline-light" onclick="ApexQuote.copyQuotationLink('${esc(d.quotationNumber)}')">Copy Shareable Link</button>
-                <button class="btn btn-primary" style="border:1px solid #60A5FA" onclick="ApexQuote.convertDraftToInvoice()">Convert to Invoice &rarr;</button>
-              </div>
-              <p class="text-xs mt-12" style="color:#94A3B8">Illustrative quotation demonstration. Saving links directly to the selected customer’s CRM profile.</p>
+            <div class="summary-box" id="qt-summary-box">
+              ${buildQuotationSummaryInner(d, selectedCustomer, totals)}
             </div>
           </div>
         </div>
       </section>
+    `;
+  }
+
+  function buildQuotationSummaryInner(d, selectedCustomer, totals) {
+    return `
+      <div class="text-xs fw-700" style="color:#93C5FD;letter-spacing:0.06em;text-transform:uppercase">Quotation Financial Summary</div>
+      <div class="mt-8 mb-16" style="font-size:1.15rem;font-weight:700">${esc(d.quotationNumber)}</div>
+
+      <div class="summary-line"><span>Customer</span><strong>${selectedCustomer ? esc(selectedCustomer.name) : 'Not Selected'}</strong></div>
+      <div class="summary-line"><span>Items Count</span><strong>${d.items.length}</strong></div>
+      <div class="summary-line"><span>Product Subtotal</span><strong class="tabular-nums">${formatINR(totals.productSubtotal)}</strong></div>
+      <div class="summary-line"><span>Labour Charges</span><strong class="tabular-nums">+ ${formatINR(totals.labour)}</strong></div>
+      <div class="summary-line"><span>Installation Charges</span><strong class="tabular-nums">+ ${formatINR(totals.installation)}</strong></div>
+      <div class="summary-line"><span>Transportation</span><strong class="tabular-nums">+ ${formatINR(totals.transport)}</strong></div>
+      <div class="summary-line"><span>Other Charges</span><strong class="tabular-nums">+ ${formatINR(totals.other)}</strong></div>
+      <div class="summary-line"><span>Discount</span><strong class="tabular-nums">- ${formatINR(totals.discount)}</strong></div>
+      <div class="summary-line"><span>GST (${totals.gstPercent}%)</span><strong class="tabular-nums">+ ${formatINR(totals.gstAmount)}</strong></div>
+      <div class="summary-line total"><span>Grand Total</span><span class="tabular-nums">${formatINR(totals.grandTotal)}</span></div>
+
+      <div class="mt-16" style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-accent" onclick="ApexQuote.saveCurrentQuotation()">Save Quotation to Customer History</button>
+        <button class="btn btn-outline-light" onclick="ApexQuote.previewCurrentQuotation()">Preview &amp; Print Quotation (A4)</button>
+        <button class="btn btn-whatsapp" onclick="ApexQuote.shareDraftQuotationWhatsApp()">Share on WhatsApp</button>
+        <button class="btn btn-outline-light" onclick="ApexQuote.copyQuotationLink('${esc(d.quotationNumber)}')">Copy Shareable Link</button>
+        <button class="btn btn-primary" style="border:1px solid #60A5FA" onclick="ApexQuote.convertDraftToInvoice()">Convert to Invoice &rarr;</button>
+      </div>
+      <p class="text-xs mt-12" style="color:#94A3B8">Illustrative quotation demonstration. Saving links directly to the selected customer’s CRM profile.</p>
     `;
   }
 
@@ -271,8 +277,16 @@
 
   function updateQuotationCharge(key, val) {
     const n = Math.max(0, Number(val || 0));
-    ApexApp.ui.quotationDraft[key] = n;
-    ApexApp.render();
+    const d = ApexApp.ui.quotationDraft;
+    d[key] = n;
+    const sumBox = document.getElementById('qt-summary-box');
+    if (sumBox) {
+      const selectedCustomer = ApexApp.state.customers.find((c) => c.id === d.customerId) || null;
+      const totals = computeDocumentTotals(d);
+      sumBox.innerHTML = buildQuotationSummaryInner(d, selectedCustomer, totals);
+    } else {
+      ApexApp.render();
+    }
   }
 
   function removeQuotationItem(idx) {
@@ -741,7 +755,7 @@
   }
 
   function copyQuotationLink(docNum) {
-    const url = `https://docs.apexglassalu.demo/view/${encodeURIComponent(docNum)}`;
+    const url = `https://docs.siddeshwariglassalu.demo/view/${encodeURIComponent(docNum)}`;
     copyText(url, `Shareable link copied: ${url}`);
   }
 
