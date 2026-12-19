@@ -18,6 +18,10 @@
 
     const waUrl = `https://wa.me/${esc(s.whatsapp)}?text=${encodeURIComponent('Hello, I would like to enquire about Glass & Aluminium solutions.')}`;
 
+    const effectiveNav = activeRoute === 'product-detail' ? 'products'
+      : activeRoute === 'project-detail' ? 'projects'
+        : activeRoute;
+
     return `
       <div class="site-header-wrap no-print">
         <header class="site-header">
@@ -32,11 +36,12 @@
 
             <nav class="desktop-nav" aria-label="Main Navigation">
               ${navItems.map((item) => `
-                <a class="nav-link ${activeRoute === item.id ? 'active' : ''}" onclick="ApexApp.navigate('${item.id}')">${item.label}</a>
+                <a class="nav-link ${effectiveNav === item.id ? 'active' : ''}" onclick="ApexApp.navigate('${item.id}')">${item.label}</a>
               `).join('')}
             </nav>
 
             <div class="header-actions-desktop">
+              ${ApexUI.themeToggleBtn()}
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-dashboard')">Admin Portal</button>
               <a class="btn btn-whatsapp btn-sm" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
             </div>
@@ -53,6 +58,7 @@
               ${navItems.map((item) => `
                 <a class="nav-link ${activeRoute === item.id ? 'active' : ''}" onclick="ApexPublic.toggleMobileMenu(false); ApexApp.navigate('${item.id}')">${item.label}</a>
               `).join('')}
+              <a class="nav-link" onclick="ApexPublic.toggleMobileMenu(false); ApexApp.toggleTheme()">${ApexApp.ui.theme === 'dark' ? '&#9728; Switch to Light Mode' : '&#9790; Switch to Dark Mode'}</a>
               <a class="nav-link" onclick="ApexPublic.toggleMobileMenu(false); ApexApp.navigate('admin-dashboard')">Admin &amp; CRM Portal</a>
               <a class="btn btn-whatsapp btn-sm mt-8" href="${waUrl}" target="_blank" rel="noopener">Contact on WhatsApp</a>
             </div>
@@ -67,6 +73,15 @@
     if (!el) return;
     if (typeof force === 'boolean') el.classList.toggle('open', force);
     else el.classList.toggle('open');
+  }
+
+  function formatBusinessHoursLines(raw) {
+    const parts = String(raw || '')
+      .split(/\s*\|\s*|\n+/)
+      .map((part) => part.trim().replace(/^Sun:\s*/i, 'Sun : '))
+      .filter(Boolean);
+    if (!parts.length) return '';
+    return parts.map((line) => `<span style="display:block">${esc(line)}</span>`).join('');
   }
 
   function renderPublicFooter() {
@@ -117,7 +132,7 @@
               <p class="text-sm mb-8" style="color:#CBD5E1">${esc(s.address)}</p>
               <p class="text-sm mb-8">Phone: <strong style="color:#fff">${esc(s.phone)}</strong></p>
               <p class="text-sm mb-8">Email: <strong style="color:#fff">${esc(s.email)}</strong></p>
-              <p class="text-xs text-muted mb-12">${esc(s.businessHours)}</p>
+              <p class="text-xs text-muted mb-12">${formatBusinessHoursLines(s.businessHours)}</p>
               <div class="flex-gap">
                 <a class="badge badge-silver" href="#contact" onclick="ApexApp.navigate('contact')">LinkedIn</a>
                 <a class="badge badge-silver" href="#contact" onclick="ApexApp.navigate('contact')">Instagram</a>
@@ -127,8 +142,8 @@
           </div>
 
           <div class="flex-between mt-24 text-xs" style="color:#7C8A9B">
-            <span>&copy; 2026 ${esc(s.companyName)}. Interactive UI/UX Prototype – Illustrative Demo Data.</span>
-            <span>Designed for React.js + Spring Boot + PostgreSQL Architecture</span>
+            <span>&copy; 2026–2027 ${esc(s.companyName)} All rights reserved.</span>
+            <span>Designed &amp; Developed By Tushar Parekh</span>
           </div>
         </div>
       </footer>
@@ -154,12 +169,36 @@
       .slice(0, 3);
 
     const advantages = [
-      { title: 'Quality Products', desc: 'IS-certified architectural float, toughened, and laminated glass paired with 6063-T5/T6 anodized aluminium extrusions.' },
-      { title: 'Professional Workmanship', desc: 'Precision laser measurement, CNC profile cutting, and clean site installation by trained fabrication specialists.' },
-      { title: 'Competitive Pricing', desc: 'Transparent square-foot and running-foot calculations with clear itemised quotations and zero hidden surprises.' },
-      { title: 'Customised Solutions', desc: 'Tailor-made partitions, acoustic cabins, sliding systems, and shower enclosures engineered for your exact dimensions.' },
-      { title: 'Experienced Team', desc: 'Over 15 years serving homeowners, architects, interior designers, and commercial builders across Gujarat.' },
-      { title: 'Customer Satisfaction', desc: 'Dedicated after-sales support, timely delivery schedules, and documented warranty assurance.' }
+      {
+        title: 'Quality Products',
+        desc: 'IS-certified architectural float, toughened, and laminated glass paired with 6063-T5/T6 anodized aluminium extrusions.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+      },
+      {
+        title: 'Professional Workmanship',
+        desc: 'Precision laser measurement, CNC profile cutting, and clean site installation by trained fabrication specialists.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>'
+      },
+      {
+        title: 'Competitive Pricing',
+        desc: 'Transparent square-foot and running-foot calculations with clear itemised quotations and zero hidden surprises.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h4"/><path d="M15 12h2"/><path d="M7 16h4"/><path d="M15 16h2"/></svg>'
+      },
+      {
+        title: 'Customised Solutions',
+        desc: 'Tailor-made partitions, acoustic cabins, sliding systems, and shower enclosures engineered for your exact dimensions.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M13 17h8"/><path d="M17 13v8"/></svg>'
+      },
+      {
+        title: 'Experienced Team',
+        desc: 'Over 15 years serving homeowners, architects, interior designers, and commercial builders across Gujarat.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>'
+      },
+      {
+        title: 'Customer Satisfaction',
+        desc: 'Dedicated after-sales support, timely delivery schedules, and documented warranty assurance.',
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+      }
     ];
 
     const services = [
@@ -279,16 +318,16 @@
           </div>
           <div class="bento-grid" data-reveal>
             ${advantages.map((a, idx) => {
-              const spans = ['bento-span-7', 'bento-span-5', 'bento-span-4', 'bento-span-4', 'bento-span-4', 'bento-span-12'];
-              const spanClass = idx === 5 ? 'bento-span-8' : (idx === 4 ? 'bento-span-4' : spans[idx]);
-              return `
+      const spans = ['bento-span-7', 'bento-span-5', 'bento-span-4', 'bento-span-4', 'bento-span-4', 'bento-span-12'];
+      const spanClass = idx === 5 ? 'bento-span-8' : (idx === 4 ? 'bento-span-4' : spans[idx]);
+      return `
                 <div class="bento-tile ${spanClass}">
-                  <div class="bento-num">0${idx + 1}</div>
+                  <div class="bento-icon-wrap" aria-hidden="true">${a.icon}</div>
                   <h3 style="font-size:1.12rem;font-weight:700;margin-bottom:8px">${esc(a.title)}</h3>
                   <p class="text-sm text-secondary">${esc(a.desc)}</p>
                 </div>
               `;
-            }).join('')}
+    }).join('')}
           </div>
         </div>
       </section>
@@ -359,7 +398,7 @@
                     </div>
                     <div>
                       <div class="text-xs fw-700 text-muted">BUSINESS HOURS</div>
-                      <div class="text-sm fw-600 mt-8">${esc(s.businessHours)}</div>
+                      <div class="text-sm fw-600 mt-8" style="line-height:1.55">${formatBusinessHoursLines(s.businessHours)}</div>
                     </div>
                     <div>
                       <div class="text-xs fw-700 text-muted">PHONE &amp; WHATSAPP</div>
@@ -909,7 +948,8 @@
     }
     const autoRate = getProductThicknessPrice(selProd, draft.thickness);
 
-    // Validation
+    // Validation (shown only after user interacts with a field or clicks Add / Generate)
+    draft.touched = draft.touched || {};
     const errors = {};
     const w = Number(draft.width);
     const h = Number(draft.height);
@@ -923,6 +963,7 @@
     if (extra < 0) errors.additionalCharges = 'Additional charges cannot be negative.';
     if (disc < 0) errors.discount = 'Discount cannot be negative.';
 
+    const showErr = (k) => Boolean(errors[k] && (draft.submitted || draft.touched[k]));
     const hasErrors = Object.keys(errors).length > 0;
     const calc = hasErrors
       ? { areaPerPiece: 0, totalArea: 0, basePrice: 0 }
@@ -980,34 +1021,34 @@
                     </div>
                     <div class="form-group">
                       <label class="form-label">Width (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input id="gc-w-input" type="number" step="any" min="0.01" class="form-control ${errors.width ? 'error' : ''}" value="${esc(draft.width)}" oninput="ApexPublic.updateGlassNumeric('width', this.value)">
-                      <span id="err-gc-width" class="field-error" style="${errors.width ? '' : 'display:none'}">${errors.width || ''}</span>
+                      <input id="gc-w-input" type="number" step="any" min="0" class="form-control ${showErr('width') ? 'error' : ''}" value="${esc(draft.width)}" onfocus="ApexPublic.touchGlassField('width')" oninput="ApexPublic.updateGlassNumeric('width', this.value)">
+                      <span id="err-gc-width" class="field-error" style="${showErr('width') ? '' : 'display:none'}">${errors.width || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Height (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input id="gc-h-input" type="number" step="any" min="0.01" class="form-control ${errors.height ? 'error' : ''}" value="${esc(draft.height)}" oninput="ApexPublic.updateGlassNumeric('height', this.value)">
-                      <span id="err-gc-height" class="field-error" style="${errors.height ? '' : 'display:none'}">${errors.height || ''}</span>
+                      <input id="gc-h-input" type="number" step="any" min="0" class="form-control ${showErr('height') ? 'error' : ''}" value="${esc(draft.height)}" onfocus="ApexPublic.touchGlassField('height')" oninput="ApexPublic.updateGlassNumeric('height', this.value)">
+                      <span id="err-gc-height" class="field-error" style="${showErr('height') ? '' : 'display:none'}">${errors.height || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Quantity (Pieces) <span class="req">*</span></label>
-                      <input id="gc-q-input" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateGlassNumeric('quantity', this.value)">
-                      <span id="err-gc-qty" class="field-error" style="${errors.quantity ? '' : 'display:none'}">${errors.quantity || ''}</span>
+                      <input id="gc-q-input" type="number" step="1" min="0" class="form-control ${showErr('quantity') ? 'error' : ''}" value="${esc(draft.quantity)}" onfocus="ApexPublic.touchGlassField('quantity')" oninput="ApexPublic.updateGlassNumeric('quantity', this.value)">
+                      <span id="err-gc-qty" class="field-error" style="${showErr('quantity') ? '' : 'display:none'}">${errors.quantity || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Additional Charges (₹, optional)</label>
-                      <input id="gc-ex-input" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateGlassNumeric('additionalCharges', this.value)">
-                      <span id="err-gc-extra" class="field-error" style="${errors.additionalCharges ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
-                      ${!errors.additionalCharges ? '<span class="field-hint">E.g. polishing, cutouts, beveling</span>' : ''}
+                      <input id="gc-ex-input" type="number" step="any" min="0" class="form-control ${showErr('additionalCharges') ? 'error' : ''}" value="${esc(draft.additionalCharges)}" onfocus="ApexPublic.touchGlassField('additionalCharges')" oninput="ApexPublic.updateGlassNumeric('additionalCharges', this.value)">
+                      <span id="err-gc-extra" class="field-error" style="${showErr('additionalCharges') ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
+                      ${!showErr('additionalCharges') ? '<span class="field-hint">E.g. polishing, cutouts, beveling</span>' : ''}
                     </div>
                     <div class="form-group">
                       <label class="form-label">Discount (₹, optional)</label>
-                      <input id="gc-di-input" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateGlassNumeric('discount', this.value)">
-                      <span id="err-gc-disc" class="field-error" style="${errors.discount ? '' : 'display:none'}">${errors.discount || ''}</span>
+                      <input id="gc-di-input" type="number" step="any" min="0" class="form-control ${showErr('discount') ? 'error' : ''}" value="${esc(draft.discount)}" onfocus="ApexPublic.touchGlassField('discount')" oninput="ApexPublic.updateGlassNumeric('discount', this.value)">
+                      <span id="err-gc-disc" class="field-error" style="${showErr('discount') ? '' : 'display:none'}">${errors.discount || ''}</span>
                     </div>
                   </div>
 
                   <div class="flex-gap mt-24">
-                    <button id="gc-add-btn" class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveGlassItem()">
+                    <button id="gc-add-btn" class="btn btn-primary" onclick="ApexPublic.addOrSaveGlassItem()">
                       ${draft.editingIndex != null ? 'Save Item Changes' : '+ Add Another Item to Estimate'}
                     </button>
                     ${draft.editingIndex != null ? `<button class="btn btn-outline" onclick="ApexPublic.cancelGlassEdit()">Cancel Edit</button>` : ''}
@@ -1097,8 +1138,17 @@
     `;
   }
 
+  function touchGlassField(key) {
+    const draft = ApexApp.ui.glassCalcDraft;
+    draft.touched = draft.touched || {};
+    draft.touched[key] = true;
+    updateGlassNumeric(key, draft[key]);
+  }
+
   function updateGlassNumeric(key, value) {
     const draft = ApexApp.ui.glassCalcDraft;
+    draft.touched = draft.touched || {};
+    draft.touched[key] = true;
     draft[key] = value;
 
     const glassProducts = ApexApp.state.products.filter((p) => p.mainCategory === 'Glass Products' && p.status === 'Active');
@@ -1118,6 +1168,7 @@
       additionalCharges: (extra < 0) ? 'Additional charges cannot be negative.' : '',
       discount: (disc < 0) ? 'Discount cannot be negative.' : ''
     };
+    const showErr = (k) => (draft.submitted || draft.touched[k]) ? errors[k] : '';
     const hasErrors = Object.values(errors).some(Boolean);
     const calc = hasErrors
       ? { areaPerPiece: 0, totalArea: 0, basePrice: 0 }
@@ -1127,11 +1178,11 @@
     const listTotal = items.reduce((s, it) => s + Number(it.finalAmount || 0), 0);
 
     const map = [
-      ['gc-w-input', 'err-gc-width', errors.width],
-      ['gc-h-input', 'err-gc-height', errors.height],
-      ['gc-q-input', 'err-gc-qty', errors.quantity],
-      ['gc-ex-input', 'err-gc-extra', errors.additionalCharges],
-      ['gc-di-input', 'err-gc-disc', errors.discount]
+      ['gc-w-input', 'err-gc-width', showErr('width')],
+      ['gc-h-input', 'err-gc-height', showErr('height')],
+      ['gc-q-input', 'err-gc-qty', showErr('quantity')],
+      ['gc-ex-input', 'err-gc-extra', showErr('additionalCharges')],
+      ['gc-di-input', 'err-gc-disc', showErr('discount')]
     ];
     map.forEach(([inId, errId, msg]) => {
       const inp = document.getElementById(inId);
@@ -1142,8 +1193,6 @@
         err.style.display = msg ? '' : 'none';
       }
     });
-    const addBtn = document.getElementById('gc-add-btn');
-    if (addBtn) addBtn.disabled = hasErrors;
 
     const sumBox = document.getElementById('glass-calc-summary');
     if (sumBox && selProd) {
@@ -1163,6 +1212,17 @@
 
   function addOrSaveGlassItem() {
     const d = ApexApp.ui.glassCalcDraft;
+    const w = Number(d.width);
+    const h = Number(d.height);
+    const qty = Number(d.quantity);
+    const extraCheck = Number(d.additionalCharges || 0);
+    const discCheck = Number(d.discount || 0);
+    if (!Number.isFinite(w) || w <= 0 || !Number.isFinite(h) || h <= 0 || !Number.isInteger(qty) || qty <= 0 || extraCheck < 0 || discCheck < 0) {
+      d.submitted = true;
+      showToast('Please enter valid width, height, and quantity.', 'error');
+      ApexApp.render();
+      return;
+    }
     const p = ApexApp.state.products.find((pr) => pr.id === d.productId);
     if (!p) return;
     const rate = getProductThicknessPrice(p, d.thickness);
@@ -1231,13 +1291,15 @@
     ApexApp.ui.glassCalcDraft = {
       productId: first ? first.id : '',
       thickness: first ? first.defaultThickness : '',
-      width: '6',
-      height: '4',
+      width: '0',
+      height: '0',
       unit: 'Feet',
-      quantity: '2',
+      quantity: '0',
       additionalCharges: '0',
       discount: '0',
-      editingIndex: null
+      editingIndex: null,
+      touched: {},
+      submitted: false
     };
     ApexApp.ui.glassCalcItems = [];
     showToast('Glass calculator reset.', 'info');
@@ -1251,7 +1313,9 @@
       if (Number(d.width) > 0 && Number(d.height) > 0 && Number(d.quantity) > 0) {
         addOrSaveGlassItem();
       } else {
+        d.submitted = true;
         showToast('Enter valid dimensions before generating quotation.', 'error');
+        ApexApp.render();
         return;
       }
     }
@@ -1298,6 +1362,7 @@
     }
     const autoRate = getProductThicknessPrice(selProd, draft.sectionType);
 
+    draft.touched = draft.touched || {};
     const errors = {};
     const len = Number(draft.length);
     const qty = Number(draft.quantity);
@@ -1309,6 +1374,7 @@
     if (extra < 0) errors.additionalCharges = 'Additional charges cannot be negative.';
     if (disc < 0) errors.discount = 'Discount cannot be negative.';
 
+    const showErr = (k) => Boolean(errors[k] && (draft.submitted || draft.touched[k]));
     const hasErrors = Object.keys(errors).length > 0;
     const calc = hasErrors
       ? { lengthPerPiece: 0, totalLength: 0, basePrice: 0 }
@@ -1366,29 +1432,29 @@
                     </div>
                     <div class="form-group">
                       <label class="form-label">Length (${unitShort(draft.unit)}) <span class="req">*</span></label>
-                      <input id="ac-l-input" type="number" step="any" min="0.01" class="form-control ${errors.length ? 'error' : ''}" value="${esc(draft.length)}" oninput="ApexPublic.updateAluNumeric('length', this.value)">
-                      <span id="err-ac-length" class="field-error" style="${errors.length ? '' : 'display:none'}">${errors.length || ''}</span>
+                      <input id="ac-l-input" type="number" step="any" min="0" class="form-control ${showErr('length') ? 'error' : ''}" value="${esc(draft.length)}" onfocus="ApexPublic.touchAluField('length')" oninput="ApexPublic.updateAluNumeric('length', this.value)">
+                      <span id="err-ac-length" class="field-error" style="${showErr('length') ? '' : 'display:none'}">${errors.length || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Quantity (Bars / Lengths) <span class="req">*</span></label>
-                      <input id="ac-q-input" type="number" step="1" min="1" class="form-control ${errors.quantity ? 'error' : ''}" value="${esc(draft.quantity)}" oninput="ApexPublic.updateAluNumeric('quantity', this.value)">
-                      <span id="err-ac-qty" class="field-error" style="${errors.quantity ? '' : 'display:none'}">${errors.quantity || ''}</span>
+                      <input id="ac-q-input" type="number" step="1" min="0" class="form-control ${showErr('quantity') ? 'error' : ''}" value="${esc(draft.quantity)}" onfocus="ApexPublic.touchAluField('quantity')" oninput="ApexPublic.updateAluNumeric('quantity', this.value)">
+                      <span id="err-ac-qty" class="field-error" style="${showErr('quantity') ? '' : 'display:none'}">${errors.quantity || ''}</span>
                     </div>
                     <div class="form-group">
                       <label class="form-label">Additional Charges (₹, optional)</label>
-                      <input id="ac-ex-input" type="number" step="any" min="0" class="form-control ${errors.additionalCharges ? 'error' : ''}" value="${esc(draft.additionalCharges)}" oninput="ApexPublic.updateAluNumeric('additionalCharges', this.value)">
-                      <span id="err-ac-extra" class="field-error" style="${errors.additionalCharges ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
-                      ${!errors.additionalCharges ? '<span class="field-hint">E.g. powder coating, corner cleats</span>' : ''}
+                      <input id="ac-ex-input" type="number" step="any" min="0" class="form-control ${showErr('additionalCharges') ? 'error' : ''}" value="${esc(draft.additionalCharges)}" onfocus="ApexPublic.touchAluField('additionalCharges')" oninput="ApexPublic.updateAluNumeric('additionalCharges', this.value)">
+                      <span id="err-ac-extra" class="field-error" style="${showErr('additionalCharges') ? '' : 'display:none'}">${errors.additionalCharges || ''}</span>
+                      ${!showErr('additionalCharges') ? '<span class="field-hint">E.g. powder coating, corner cleats</span>' : ''}
                     </div>
                     <div class="form-group">
                       <label class="form-label">Discount (₹, optional)</label>
-                      <input id="ac-di-input" type="number" step="any" min="0" class="form-control ${errors.discount ? 'error' : ''}" value="${esc(draft.discount)}" oninput="ApexPublic.updateAluNumeric('discount', this.value)">
-                      <span id="err-ac-disc" class="field-error" style="${errors.discount ? '' : 'display:none'}">${errors.discount || ''}</span>
+                      <input id="ac-di-input" type="number" step="any" min="0" class="form-control ${showErr('discount') ? 'error' : ''}" value="${esc(draft.discount)}" onfocus="ApexPublic.touchAluField('discount')" oninput="ApexPublic.updateAluNumeric('discount', this.value)">
+                      <span id="err-ac-disc" class="field-error" style="${showErr('discount') ? '' : 'display:none'}">${errors.discount || ''}</span>
                     </div>
                   </div>
 
                   <div class="flex-gap mt-24">
-                    <button id="ac-add-btn" class="btn btn-primary" ${hasErrors ? 'disabled' : ''} onclick="ApexPublic.addOrSaveAluItem()">
+                    <button id="ac-add-btn" class="btn btn-primary" onclick="ApexPublic.addOrSaveAluItem()">
                       ${draft.editingIndex != null ? 'Save Item Changes' : '+ Add Another Item to Estimate'}
                     </button>
                     ${draft.editingIndex != null ? `<button class="btn btn-outline" onclick="ApexPublic.cancelAluEdit()">Cancel Edit</button>` : ''}
@@ -1477,8 +1543,17 @@
     `;
   }
 
+  function touchAluField(key) {
+    const draft = ApexApp.ui.aluCalcDraft;
+    draft.touched = draft.touched || {};
+    draft.touched[key] = true;
+    updateAluNumeric(key, draft[key]);
+  }
+
   function updateAluNumeric(key, value) {
     const draft = ApexApp.ui.aluCalcDraft;
+    draft.touched = draft.touched || {};
+    draft.touched[key] = true;
     draft[key] = value;
 
     const aluProducts = ApexApp.state.products.filter((p) => p.mainCategory === 'Aluminium Sections' && p.status === 'Active');
@@ -1496,6 +1571,7 @@
       additionalCharges: (extra < 0) ? 'Additional charges cannot be negative.' : '',
       discount: (disc < 0) ? 'Discount cannot be negative.' : ''
     };
+    const showErr = (k) => (draft.submitted || draft.touched[k]) ? errors[k] : '';
     const hasErrors = Object.values(errors).some(Boolean);
     const calc = hasErrors
       ? { lengthPerPiece: 0, totalLength: 0, basePrice: 0 }
@@ -1505,10 +1581,10 @@
     const listTotal = items.reduce((s, it) => s + Number(it.finalAmount || 0), 0);
 
     const map = [
-      ['ac-l-input', 'err-ac-length', errors.length],
-      ['ac-q-input', 'err-ac-qty', errors.quantity],
-      ['ac-ex-input', 'err-ac-extra', errors.additionalCharges],
-      ['ac-di-input', 'err-ac-disc', errors.discount]
+      ['ac-l-input', 'err-ac-length', showErr('length')],
+      ['ac-q-input', 'err-ac-qty', showErr('quantity')],
+      ['ac-ex-input', 'err-ac-extra', showErr('additionalCharges')],
+      ['ac-di-input', 'err-ac-disc', showErr('discount')]
     ];
     map.forEach(([inId, errId, msg]) => {
       const inp = document.getElementById(inId);
@@ -1519,8 +1595,6 @@
         err.style.display = msg ? '' : 'none';
       }
     });
-    const addBtn = document.getElementById('ac-add-btn');
-    if (addBtn) addBtn.disabled = hasErrors;
 
     const sumBox = document.getElementById('alu-calc-summary');
     if (sumBox && selProd) {
@@ -1540,6 +1614,16 @@
 
   function addOrSaveAluItem() {
     const d = ApexApp.ui.aluCalcDraft;
+    const len = Number(d.length);
+    const qty = Number(d.quantity);
+    const extraCheck = Number(d.additionalCharges || 0);
+    const discCheck = Number(d.discount || 0);
+    if (!Number.isFinite(len) || len <= 0 || !Number.isInteger(qty) || qty <= 0 || extraCheck < 0 || discCheck < 0) {
+      d.submitted = true;
+      showToast('Please enter valid length and quantity.', 'error');
+      ApexApp.render();
+      return;
+    }
     const p = ApexApp.state.products.find((pr) => pr.id === d.productId);
     if (!p) return;
     const rate = getProductThicknessPrice(p, d.sectionType);
@@ -1605,12 +1689,14 @@
     ApexApp.ui.aluCalcDraft = {
       productId: first ? first.id : '',
       sectionType: first ? first.defaultThickness : '',
-      length: '12',
+      length: '0',
       unit: 'Feet',
-      quantity: '4',
+      quantity: '0',
       additionalCharges: '0',
       discount: '0',
-      editingIndex: null
+      editingIndex: null,
+      touched: {},
+      submitted: false
     };
     ApexApp.ui.aluCalcItems = [];
     showToast('Aluminium calculator reset.', 'info');
@@ -1624,7 +1710,9 @@
       if (Number(d.length) > 0 && Number(d.quantity) > 0) {
         addOrSaveAluItem();
       } else {
+        d.submitted = true;
         showToast('Enter valid length and quantity before generating quotation.', 'error');
+        ApexApp.render();
         return;
       }
     }
@@ -1792,7 +1880,7 @@
                   <div class="mb-12"><div class="text-xs text-muted fw-700">BUSINESS ADDRESS</div><div class="text-sm fw-600">${esc(s.address)}</div></div>
                   <div class="mb-12"><div class="text-xs text-muted fw-700">MOBILE / PHONE</div><div class="text-sm fw-600">${esc(s.phone)}</div></div>
                   <div class="mb-12"><div class="text-xs text-muted fw-700">EMAIL ADDRESS</div><div class="text-sm fw-600">${esc(s.email)}</div></div>
-                  <div class="mb-12"><div class="text-xs text-muted fw-700">BUSINESS HOURS</div><div class="text-sm fw-600">${esc(s.businessHours)}</div></div>
+                  <div class="mb-12"><div class="text-xs text-muted fw-700">BUSINESS HOURS</div><div class="text-sm fw-600" style="line-height:1.55">${formatBusinessHoursLines(s.businessHours)}</div></div>
                   <a class="btn btn-whatsapp btn-sm mt-8" href="${waUrl}" target="_blank" rel="noopener">Message on WhatsApp</a>
                 </div>
               </div>
@@ -1864,6 +1952,7 @@
     contactForSimilar,
     renderGlassCalculator,
     updateGlassDraft,
+    touchGlassField,
     updateGlassNumeric,
     addOrSaveGlassItem,
     editGlassItem,
@@ -1874,6 +1963,7 @@
     transferGlassToQuotation,
     renderAluminiumCalculator,
     updateAluDraft,
+    touchAluField,
     updateAluNumeric,
     addOrSaveAluItem,
     editAluItem,

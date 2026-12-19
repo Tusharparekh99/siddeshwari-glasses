@@ -71,32 +71,77 @@
     return Number(product.price || 0);
   }
 
-  // Crisp Architectural SVG Brand Logo
+  // Crisp Architectural SVG Brand Logo (adapts cleanly to Dark Mode)
   function logoSVG(light) {
+    const clsStroke = light ? '' : 'class="logo-svg-stroke"';
+    const clsAccent = light ? '' : 'class="logo-svg-accent"';
     const stroke = light ? '#FFFFFF' : '#0F2744';
     const accent = light ? '#60A5FA' : '#1D5B9B';
     return `
       <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <rect x="3" y="4" width="20" height="28" rx="2" stroke="${stroke}" stroke-width="2.4"/>
-        <path d="M13 4V32" stroke="${accent}" stroke-width="2"/>
-        <path d="M23 11H32V32H17" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M7 11L11 7M7 16L12 11" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="3" y="4" width="20" height="28" rx="2" ${clsStroke} stroke="${stroke}" stroke-width="2.4"/>
+        <path d="M13 4V32" ${clsAccent} stroke="${accent}" stroke-width="2"/>
+        <path d="M23 11H32V32H17" ${clsStroke} stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M7 11L11 7M7 16L12 11" ${clsAccent} stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     `;
   }
 
-  // Toast Notification
+  // Toast Notification (Enters Right->Left, Exits Left->Right)
+  function dismissToast(el) {
+    if (!el || el.dataset.closing === '1') return;
+    el.dataset.closing = '1';
+    el.classList.add('toast-exit');
+    el.addEventListener('animationend', () => {
+      if (el.parentNode) el.remove();
+    }, { once: true });
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+    }, 380);
+  }
+
   function showToast(message, type = 'info') {
     const stack = document.getElementById('toast-stack');
     if (!stack) return;
     const el = document.createElement('div');
     el.className = `toast ${type}`;
-    el.innerHTML = `<span>${esc(message)}</span><button style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:16px" aria-label="Close">&times;</button>`;
-    el.querySelector('button').onclick = () => el.remove();
+    el.innerHTML = `<span>${esc(message)}</span><button style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:18px;line-height:1;padding:0 2px" aria-label="Close">&times;</button>`;
+    const timer = setTimeout(() => dismissToast(el), 4200);
+    el.querySelector('button').onclick = () => {
+      clearTimeout(timer);
+      dismissToast(el);
+    };
     stack.appendChild(el);
-    setTimeout(() => {
-      if (el.parentNode) el.remove();
-    }, 4200);
+  }
+
+  // Tactile 3D Stadium Pill Dark/Light Mode Toggle (Exact match to Cerpow Shot 25202646)
+  function themeToggleBtn() {
+    const isDark = global.ApexApp && global.ApexApp.ui && global.ApexApp.ui.theme === 'dark';
+    return `
+      <button type="button" class="theme-3d-btn ${isDark ? 'is-dark' : 'is-light'}"
+        onclick="ApexApp.toggleTheme()"
+        role="switch"
+        aria-checked="${isDark ? 'true' : 'false'}"
+        aria-label="Toggle ${isDark ? 'Light' : 'Dark'} Mode"
+        title="Switch to ${isDark ? 'Light' : 'Dark'} Mode">
+        <span class="theme-3d-well">
+          <span class="theme-3d-flare theme-3d-flare-tl"></span>
+          <span class="theme-3d-flare theme-3d-flare-br"></span>
+          <span class="theme-3d-keycap">
+            <svg class="theme-3d-sun-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2"/>
+              <line x1="12" y1="2.2" x2="12" y2="4.8"/><line x1="12" y1="19.2" x2="12" y2="21.8"/>
+              <line x1="5.07" y1="5.07" x2="6.9" y2="6.9"/><line x1="17.1" y1="17.1" x2="18.93" y2="18.93"/>
+              <line x1="2.2" y1="12" x2="4.8" y2="12"/><line x1="19.2" y1="12" x2="21.8" y2="12"/>
+              <line x1="5.07" y1="18.93" x2="6.9" y2="17.1"/><line x1="17.1" y1="6.9" x2="18.93" y2="5.07"/>
+            </svg>
+            <svg class="theme-3d-moon-svg" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+    `;
   }
 
   // Modal Helper
@@ -181,10 +226,7 @@ Thank you!`;
         </div>
         <div class="form-group mb-12">
           <label class="form-label">Shareable Secure PDF Link</label>
-          <div class="flex-gap">
-            <input class="form-control" readonly value="${esc(shareUrl)}" id="wa-pdf-link">
-            <button class="btn btn-outline btn-sm" type="button" onclick="ApexUI.copyText('${esc(shareUrl)}', 'Shareable PDF link copied!')">Copy Link</button>
-          </div>
+          <input class="form-control" readonly value="${esc(shareUrl)}" id="wa-pdf-link">
         </div>
         <div class="form-group">
           <label class="form-label">Pre-filled WhatsApp Message Preview</label>
@@ -252,6 +294,7 @@ Thank you!`;
     getEffectivePrice,
     getProductThicknessPrice,
     logoSVG,
+    themeToggleBtn,
     showToast,
     openModal,
     closeModal,

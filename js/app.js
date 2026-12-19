@@ -3,11 +3,46 @@
    ========================================================================== */
 
 (function (global) {
+  const THEME_KEY = 'siddeshwari_theme';
   const state = ApexData.loadState();
+
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+
+  function applyTheme(theme) {
+    const mode = theme === 'dark' ? 'dark' : 'light';
+    if (document.documentElement && document.documentElement.setAttribute) {
+      document.documentElement.setAttribute('data-theme', mode);
+    }
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+    return mode;
+  }
+
+  function toggleTheme() {
+    const next = ui.theme === 'dark' ? 'light' : 'dark';
+    ui.theme = applyTheme(next);
+    const isDark = ui.theme === 'dark';
+    document.querySelectorAll('.theme-3d-btn').forEach((btn) => {
+      btn.classList.toggle('is-dark', isDark);
+      btn.classList.toggle('is-light', !isDark);
+      btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+      btn.setAttribute('title', `Switch to ${isDark ? 'Light' : 'Dark'} Mode`);
+    });
+  }
+
+  function getThemeButtonLabel() {
+    return ui.theme === 'dark' ? 'Light' : 'Dark';
+  }
 
   const ui = {
     route: 'home',
     params: {},
+    theme: getSavedTheme(),
     adminSidebarOpen: false,
     animateAdminEnter: true,
     animatePublicEnter: true,
@@ -19,24 +54,28 @@
     glassCalcDraft: {
       productId: 'PRD-G02',
       thickness: '8mm',
-      width: '6',
-      height: '4',
+      width: '0',
+      height: '0',
       unit: 'Feet',
-      quantity: '4',
+      quantity: '0',
       additionalCharges: '0',
       discount: '0',
-      editingIndex: null
+      editingIndex: null,
+      touched: {},
+      submitted: false
     },
     glassCalcItems: [],
     aluCalcDraft: {
       productId: 'PRD-A01',
       sectionType: '1.5mm Wall (2-Track)',
-      length: '12',
+      length: '0',
       unit: 'Feet',
-      quantity: '4',
+      quantity: '0',
       additionalCharges: '0',
       discount: '0',
-      editingIndex: null
+      editingIndex: null,
+      touched: {},
+      submitted: false
     },
     aluCalcItems: [],
     quotationDraft: {
@@ -281,6 +320,10 @@
       root.innerHTML = ApexAdmin.renderAdminSettings();
       return;
     }
+    if (r === 'admin-guide') {
+      root.innerHTML = ApexAdmin.renderAdminGuide();
+      return;
+    }
 
     // Public Website Routes
     let pageHtml = '';
@@ -353,6 +396,22 @@
     });
   }
 
+  // Prevent leading zeros (e.g. typing 12 into default 0 gives "12", not "012")
+  function setupNumberInputNormalization() {
+    document.addEventListener('focusin', (e) => {
+      const el = e.target;
+      if (el && el.tagName === 'INPUT' && el.type === 'number' && el.value === '0' && !el.readOnly) {
+        try { el.select(); } catch (err) {}
+      }
+    }, true);
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el && el.tagName === 'INPUT' && el.type === 'number' && /^0+\d/.test(el.value)) {
+        el.value = el.value.replace(/^0+(?=\d)/, '');
+      }
+    }, true);
+  }
+
   function initFromHash(isHashChange = false) {
     const raw = (window.location.hash || '').replace(/^#/, '');
     if (raw) {
@@ -365,8 +424,10 @@
     ui.animateAdminEnter = true;
     ui.animatePublicEnter = true;
     if (!isHashChange) {
+      applyTheme(ui.theme);
       setupClickRipples();
       setupScrollTopButton();
+      setupNumberInputNormalization();
     }
     render();
     ui.animateAdminEnter = false;
@@ -380,6 +441,9 @@
     navigate,
     goBack,
     scrollToTop,
+    toggleTheme,
+    getThemeButtonLabel,
+    applyTheme,
     playOpeningAnimation,
     resetDemoData,
     render

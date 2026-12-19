@@ -24,11 +24,13 @@
       { id: 'admin-projects', label: 'Project Portfolio' },
       { id: 'admin-pricing', label: 'Pricing Management' },
       { id: 'admin-categories', label: 'Category Management' },
-      { id: 'admin-settings', label: 'Settings' }
+      { id: 'admin-settings', label: 'Settings' },
+      { id: 'admin-guide', label: 'Step-by-Step Guide' }
     ];
 
     return `
       <div class="admin-shell">
+        <div class="admin-sidebar-backdrop no-print ${ApexApp.ui.adminSidebarOpen ? 'open' : ''}" onclick="ApexApp.ui.adminSidebarOpen = false; ApexApp.render();"></div>
         <aside class="admin-sidebar no-print ${ApexApp.ui.adminSidebarOpen ? 'open' : ''}" id="admin-sidebar">
           <div class="admin-sidebar-brand">
             <div class="flex-gap" style="cursor:pointer" onclick="ApexApp.navigate('home')">
@@ -68,12 +70,12 @@
               <button class="btn btn-outline btn-sm admin-mobile-toggle" onclick="ApexApp.ui.adminSidebarOpen = !ApexApp.ui.adminSidebarOpen; ApexApp.render();">Menu</button>
               <button class="btn btn-outline btn-sm" onclick="ApexApp.goBack('${activeRoute === 'admin-dashboard' ? 'home' : 'admin-dashboard'}')">&larr; Back</button>
               <div>
-                <div style="font-weight:800;font-size:1.1rem;color:var(--navy-900)">${esc(pageTitle)}</div>
-                <div class="text-xs text-muted">Role: <strong>${s.currentRole === 'owner' ? 'Business Owner' : 'Sales Staff'}</strong></div>
+                <div class="admin-topbar-title" style="font-weight:800;font-size:1.1rem;color:var(--navy-900)">${esc(pageTitle)}</div>
+                <div class="text-xs text-muted">Role: <strong>Business Owner (Admin)</strong></div>
               </div>
             </div>
             <div class="flex-gap">
-              <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openWorkflowGuideModal()">? How It Works</button>
+              ${ApexUI.themeToggleBtn()}
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('home')">Public Site</button>
               <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customer-new')">+ New Customer</button>
               <button class="btn btn-primary btn-sm" onclick="ApexQuote.resetQuotationDraft(); ApexApp.navigate('admin-quotation-edit')">+ New Quotation</button>
@@ -97,12 +99,15 @@
       <section class="section" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy-900)">
         <div class="card" style="width:100%;max-width:460px">
           <div class="card-body" style="padding:32px">
-            <div class="flex-gap mb-16">
-              ${logoSVG(false)}
-              <div>
-                <div style="font-weight:800;font-size:1.15rem">${esc(s.companyName)}</div>
-                <div class="text-xs text-muted">Authorized Admin Portal</div>
+            <div class="flex-between mb-16">
+              <div class="flex-gap">
+                ${logoSVG(false)}
+                <div>
+                  <div style="font-weight:800;font-size:1.15rem">${esc(s.companyName)}</div>
+                  <div class="text-xs text-muted">Authorized Admin Portal</div>
+                </div>
               </div>
+              ${ApexUI.themeToggleBtn()}
             </div>
             <h1 style="font-size:1.35rem;font-weight:700;margin-bottom:6px">Admin Sign In</h1>
             <p class="text-sm text-muted mb-20">Only the authorized Admin can sign in using their registered Mobile Number or Email and Password.</p>
@@ -217,53 +222,6 @@
     const maxV = Math.max(...months.map((x) => x.v), 10000);
 
     const html = `
-      <div class="card mb-24">
-        <div class="card-header">
-          <div>
-            <span class="card-title">Step-by-Step Guide: How Quotations, Invoices &amp; CRM Work Together</span>
-            <div class="text-xs text-muted mt-8">Click any step below to open that screen directly, or click <strong>? How It Works</strong> in the top bar for the visual flowchart.</div>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openWorkflowGuideModal()">View Visual Diagram</button>
-        </div>
-        <div class="card-body">
-          <div class="workflow-guide-grid">
-            <div class="workflow-step-card">
-              <div>
-                <div class="badge badge-navy mb-8">Step 1 • Estimate</div>
-                <div class="fw-700 text-sm mb-8">Glass or Aluminium Calculator</div>
-                <p class="text-xs text-secondary">Pick product &amp; thickness, enter dimensions (Feet/Inches/mm) and qty, then click <strong>Generate Quotation</strong>. Items transfer automatically into the Quotation Builder.</p>
-              </div>
-              <div class="flex-gap">
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-glass-calculator')">Glass Calc</button>
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-aluminium-calculator')">Alu Calc</button>
-              </div>
-            </div>
-            <div class="workflow-step-card">
-              <div>
-                <div class="badge badge-navy mb-8">Step 2 • Build &amp; Save</div>
-                <div class="fw-700 text-sm mb-8">Quotation Generator &rarr; Saved List</div>
-                <p class="text-xs text-secondary">Select or register a customer, add Labour/Transport/GST, and click <strong>Save Quotation</strong>. Every saved quotation appears in <strong>Quotation Management</strong> and the <strong>Customer’s Profile</strong>.</p>
-              </div>
-              <div class="flex-gap">
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotation-edit')">Open Builder</button>
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotations')">Quotation Mgmt</button>
-              </div>
-            </div>
-            <div class="workflow-step-card">
-              <div>
-                <div class="badge badge-success mb-8">Step 3 • Invoice &amp; Pay</div>
-                <div class="fw-700 text-sm mb-8">Convert to Invoice &rarr; Payment Mgmt</div>
-                <p class="text-xs text-secondary">Click <strong>Convert to Invoice</strong> to create an A4 Tax Invoice (PDF / WhatsApp). Record Cash/UPI payments in <strong>Payment Management</strong> to auto-update balances.</p>
-              </div>
-              <div class="flex-gap">
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-invoices')">Invoices</button>
-                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-payments')">Payments</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div class="grid-4 mb-24">
         <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-products')"><span class="stat-label">Total Products</span><span class="stat-value tabular-nums">${state.products.length}</span></div>
         <div class="stat-card" style="cursor:pointer" onclick="ApexApp.navigate('admin-quotations')"><span class="stat-label">Total Quotations</span><span class="stat-value tabular-nums">${state.quotations.length}</span></div>
@@ -279,9 +237,9 @@
           <div class="card-header"><span class="card-title">Sales Overview (Illustrative Monthly Billing)</span><span class="badge badge-silver">INR</span></div>
           <div class="card-body">
             <svg viewBox="0 0 460 195" style="width:100%;height:auto">
-              <line x1="16" y1="148" x2="444" y2="148" stroke="#CBD5E1" stroke-width="1"/>
-              <line x1="16" y1="106" x2="444" y2="106" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="16" y1="64" x2="444" y2="64" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+              <line class="chart-grid-line" x1="16" y1="148" x2="444" y2="148" stroke="#CBD5E1" stroke-width="1"/>
+              <line class="chart-grid-line" x1="16" y1="106" x2="444" y2="106" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+              <line class="chart-grid-line" x1="16" y1="64" x2="444" y2="64" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
               ${months.map((item, idx) => {
                 const barH = Math.max(12, Math.round((item.v / maxV) * 120));
                 const x = 24 + idx * 72;
@@ -289,8 +247,8 @@
                 const barDelay = (idx * 0.09).toFixed(2);
                 const valDelay = (0.45 + idx * 0.09).toFixed(2);
                 return `
-                  <rect class="chart-bar-rect" style="animation-delay:${barDelay}s" x="${x}" y="${y}" width="40" height="${barH}" rx="5" fill="${idx === months.length - 1 ? '#1D5B9B' : '#0F2744'}"></rect>
-                  <text x="${x + 20}" y="168" text-anchor="middle" font-size="11" fill="#6B7787">${item.m}</text>
+                  <rect class="chart-bar-rect ${idx === months.length - 1 ? 'chart-bar-curr' : 'chart-bar-prev'}" style="animation-delay:${barDelay}s" x="${x}" y="${y}" width="40" height="${barH}" rx="5" fill="${idx === months.length - 1 ? '#1D5B9B' : '#0F2744'}"></rect>
+                  <text class="chart-axis-label" x="${x + 20}" y="168" text-anchor="middle" font-size="11" fill="#6B7787">${item.m}</text>
                   <text class="chart-bar-val" style="animation-delay:${valDelay}s" x="${x + 20}" y="${y - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E242B">₹${Math.round(item.v / 1000)}k</text>
                 `;
               }).join('')}
@@ -519,9 +477,6 @@
     const sizesText = d.sizesText != null ? d.sizesText : (d.sizes || []).join(', ');
 
     const html = `
-      <div class="mb-16">
-        <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-products')">&larr; Back to Product Management</button>
-      </div>
       <div class="card">
         <div class="card-header">
           <span class="card-title">${d.id ? 'Edit Product: ' + esc(d.name) : 'Add New Product'}</span>
@@ -801,8 +756,7 @@
     const subCats = state.projectCategories[d.mainCategory] || [];
 
     const html = `
-      <div class="mb-16 flex-between">
-        <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-projects')">&larr; Back to Project Portfolio</button>
+      <div class="mb-16 flex-gap" style="justify-content:flex-end">
         <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-categories')">+ Create New Category / Subcategory</button>
       </div>
 
@@ -1301,9 +1255,6 @@
     const isEdit = Boolean(d.status);
 
     const html = `
-      <div class="mb-16">
-        <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customers')">&larr; Back to All Customers</button>
-      </div>
       <div class="card">
         <div class="card-header">
           <span class="card-title">${isEdit ? 'Edit Customer: ' + esc(d.name) : 'Register New Customer'}</span>
@@ -1643,12 +1594,9 @@
     }
 
     const html = `
-      <div class="flex-between mb-16">
-        <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customers')">&larr; Back to All Customers</button>
-        <div class="flex-gap">
-          <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openCustomerRegForm('${esc(c.id)}')">Edit Profile</button>
-          <button class="btn btn-primary btn-sm" onclick="ApexAdmin.createQuotationForCustomer('${esc(c.id)}')">+ Create Quotation (Reuse Details)</button>
-        </div>
+      <div class="mb-16 flex-gap" style="justify-content:flex-end">
+        <button class="btn btn-outline btn-sm" onclick="ApexAdmin.openCustomerRegForm('${esc(c.id)}')">Edit Profile</button>
+        <button class="btn btn-primary btn-sm" onclick="ApexAdmin.createQuotationForCustomer('${esc(c.id)}')">+ Create Quotation (Reuse Details)</button>
       </div>
 
       <div class="card mb-24">
@@ -2379,6 +2327,132 @@
     ApexApp.render();
   }
 
+  function renderAdminGuide() {
+    const html = `
+      <div class="demo-banner mb-24">
+        <span><strong>Complete System Guide:</strong> Always kept in sync with the latest features of both the <strong>Public Website</strong> and the <strong>Admin &amp; CRM Portal</strong>. Click any quick button to jump directly to that screen.</span>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header"><span class="card-title">Visual End-to-End Quotation to Payment Flowchart</span></div>
+        <div class="card-body">
+          <img src="assets/images/workflow-guide.jpg" alt="6-Step Quotation to Payment Workflow Flowchart" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--silver-200);background:#fff">
+        </div>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header"><span class="card-title">Part 1: How the Public Website Works</span><button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('home')">Open Public Site</button></div>
+        <div class="card-body">
+          <div class="workflow-guide-grid">
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Home &amp; Navigation</div><div class="fw-700 text-sm mb-8">Opening Animation, Sticky Header &amp; Dark Mode</div>
+                <p class="text-xs text-secondary">Glass-curtain intro plays on load. Sticky frosted header stays pinned at top with <strong>Home</strong>, <strong>Products</strong>, <strong>Our Previous Work</strong>, <strong>About Us</strong>, <strong>Contact Us</strong>, <strong>Light/Dark Mode</strong> toggle, <strong>Admin Portal</strong>, and <strong>WhatsApp</strong>.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('home')">View Home</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Product Catalogue</div><div class="fw-700 text-sm mb-8">Browse, Filter &amp; Enquire</div>
+                <p class="text-xs text-secondary">Visitors search and filter Glass Products &amp; Aluminium Sections by category, subcategory, thickness, size, and sort order with a <strong>Reset Filters</strong> button. Prices are labelled illustrative. Clicking <strong>Enquire Now</strong> opens Contact Us pre-filled.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('products')">View Products</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Project Portfolio</div><div class="fw-700 text-sm mb-8">Published Work &amp; Lightbox Gallery</div>
+                <p class="text-xs text-secondary">Only <strong>Published</strong> projects appear publicly (never unpublished drafts or private customer details). Multi-image galleries open full-screen in a lightbox viewer. Includes dynamic category filtering and Reset Filters.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('projects')">View Portfolio</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-silver mb-8">About &amp; Contact</div><div class="fw-700 text-sm mb-8">Company Info &amp; Enquiries</div>
+                <p class="text-xs text-secondary">About Us showcases workshop imagery, mission, and vision. Contact Us collects validated customer enquiries and offers direct WhatsApp chat.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('contact')">View Contact</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-silver mb-8">Navigation UX</div><div class="fw-700 text-sm mb-8">Back Button, Scroll-to-Top &amp; Toasts</div>
+                <p class="text-xs text-secondary">Every sub-page includes a <strong>&larr; Back</strong> button returning to the previous page. A floating <strong>&uarr;</strong> scroll-to-top button appears on scroll. Action toasts slide in smoothly from the <strong>top-right</strong>.</p>
+              </div>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-success mb-8">Privacy &amp; Security</div><div class="fw-700 text-sm mb-8">Calculators &amp; Quotations Are Admin-Only</div>
+                <p class="text-xs text-secondary">Glass Calculator, Aluminium Calculator, and Quotation Generator are hidden from the public website and protected inside the <strong>Admin &amp; CRM Portal</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header"><span class="card-title">Part 2: How Every Admin &amp; CRM Module Works</span></div>
+        <div class="card-body">
+          <div class="workflow-guide-grid">
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Access</div><div class="fw-700 text-sm mb-8">Admin Login &amp; Sticky Topbar</div>
+                <p class="text-xs text-secondary">Only the authorized Admin can sign in using the registered <strong>Mobile No or Email and Password</strong> (updatable in Settings). The topbar with <strong>&larr; Back</strong>, <strong>Light/Dark Mode</strong>, <strong>Public Site</strong>, <strong>+ New Customer</strong>, and <strong>+ New Quotation</strong> stays sticky while scrolling.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-settings')">Settings</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Step 1</div><div class="fw-700 text-sm mb-8">Glass &amp; Aluminium Calculators</div>
+                <p class="text-xs text-secondary">Width, Height, Length, and Quantity start at <strong>0</strong> by default. Enter dimensions (Feet, Inches, or mm); rates auto-fetch from <strong>Pricing Management</strong>. Click <strong>+ Add Another Item</strong> or <strong>Generate Quotation</strong> to transfer items to the Quotation Generator.</p>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-glass-calculator')">Glass Calc</button>
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-aluminium-calculator')">Alu Calc</button>
+              </div>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Step 2</div><div class="fw-700 text-sm mb-8">Combined Quotation Generator</div>
+                <p class="text-xs text-secondary">Search/select an existing customer (with Reset button) or register a new customer inline (duplicate mobile check included). Combine Glass, Aluminium &amp; Custom items, set Labour/Installation/Transport/Discount/GST, then click <strong>Save Quotation</strong>.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotation-edit')">Quotation Generator</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">Step 3</div><div class="fw-700 text-sm mb-8">Quotation Management</div>
+                <p class="text-xs text-secondary">Shows <strong>all saved quotations</strong> (Draft, Sent, Accepted, Rejected, Expired, Converted to Invoice). Filter by text, status, customer, or date (with Reset). Edit, download PDF, share via WhatsApp, delete drafts, or click <strong>Convert to Invoice</strong>.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-quotations')">Quotations</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-success mb-8">Step 4</div><div class="fw-700 text-sm mb-8">Invoices (Clean A4 PDF &amp; WhatsApp)</div>
+                <p class="text-xs text-secondary">Displays all Tax Invoices with Paid/Balance status and Reset filters. Open <strong>Preview / Print</strong> for the crisp white A4 layout (works even in Dark Mode, no signature footer clutter), Download PDF, Print, or Share on WhatsApp. <em>Copy Shareable Link has been removed as requested.</em></p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-invoices')">Invoices</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-success mb-8">Step 5</div><div class="fw-700 text-sm mb-8">Payment Management</div>
+                <p class="text-xs text-secondary">Record Cash, UPI, Bank Transfer, Cheque, or Other payments against any customer invoice. Automatically updates the invoice status (<em>Unpaid &rarr; Partially Paid &rarr; Paid</em>) and the customer's Outstanding Balance.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-payments')">Payments</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-navy mb-8">CRM</div><div class="fw-700 text-sm mb-8">Customer Management &amp; 6 History Tabs</div>
+                <p class="text-xs text-secondary">Register customers with auto-generated <code>CUST-XXXX</code> IDs and duplicate mobile protection. Each Customer Profile holds 6 tabs: <strong>Overview</strong> (full chronological history), <strong>Quotations</strong>, <strong>Invoices</strong>, <strong>Projects</strong>, <strong>Payments</strong>, and <strong>Notes</strong>.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-customers')">Customers</button>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-silver mb-8">Catalogue &amp; Rates</div><div class="fw-700 text-sm mb-8">Products, Portfolio, Pricing &amp; Categories</div>
+                <p class="text-xs text-secondary">Manage Glass &amp; Aluminium products separately from Project Portfolio photos. Change any per-sq.ft. or per-running-ft. rate in <strong>Pricing Management</strong> (base rate or manual override), and dynamically add new categories/subcategories anytime.</p>
+              </div>
+              <div class="flex-gap">
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-products')">Products</button>
+                <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-pricing')">Pricing</button>
+              </div>
+            </div>
+            <div class="workflow-step-card">
+              <div><div class="badge badge-silver mb-8">Dashboard</div><div class="fw-700 text-sm mb-8">KPI Shortcuts &amp; Animated Sales Chart</div>
+                <p class="text-xs text-secondary">Every stat card on Dashboard Overview is clickable and jumps straight to its module. The monthly sales bar chart animates upward to its actual value and adapts cleanly to both Light &amp; Dark Mode.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-dashboard')">Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return renderAdminShell('admin-guide', 'Step-by-Step Guide', html);
+  }
+
   function openWorkflowGuideModal() {
     openModal({
       title: 'Step-by-Step Admin & Quotation Workflow Guide',
@@ -2420,6 +2494,7 @@
     logoutAdmin,
     saveAdminCredentials,
     renderAdminDashboard,
+    renderAdminGuide,
     renderAdminProducts,
     openProductForm,
     renderAdminProductForm,

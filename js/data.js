@@ -27,7 +27,7 @@
         whatsapp: '919825044120',
         email: 'sales@siddeshwariglassalu.demo',
         gstin: '24AABCA8492K1Z5',
-        businessHours: 'Mon – Sat: 9:00 AM – 7:00 PM | Sun: By Appointment',
+        businessHours: 'Mon – Sat: 9:00 AM – 7:00 PM | Sun : By Appointment',
         upiId: 'siddeshwariglass@okaxis',
         bankDetails: 'HDFC Bank, SG Highway Branch | A/C: 50200048192034 | IFSC: HDFC0001245',
         terms: '1. All dimensions verified on site prior to toughening/fabrication.\n2. 50% advance with order confirmation; balance before dispatch.\n3. Goods once cut or toughened to custom sizes cannot be returned.\n4. Illustrative prototype terms for client presentation.',

@@ -266,7 +266,6 @@
         <button class="btn btn-accent" onclick="ApexQuote.saveCurrentQuotation()">Save Quotation to Customer History</button>
         <button class="btn btn-outline-light" onclick="ApexQuote.previewCurrentQuotation()">Preview &amp; Print Quotation (A4)</button>
         <button class="btn btn-whatsapp" onclick="ApexQuote.shareDraftQuotationWhatsApp()">Share on WhatsApp</button>
-        <button class="btn btn-outline-light" onclick="ApexQuote.copyQuotationLink('${esc(d.quotationNumber)}')">Copy Shareable Link</button>
         <button class="btn btn-primary" style="border:1px solid #60A5FA" onclick="ApexQuote.convertDraftToInvoice()">Convert to Invoice &rarr;</button>
       </div>
       <p class="text-xs mt-12" style="color:#94A3B8">Illustrative quotation demonstration. Saving links directly to the selected customer’s CRM profile.</p>
@@ -757,11 +756,6 @@
     });
   }
 
-  function copyQuotationLink(docNum) {
-    const url = `https://docs.siddeshwariglassalu.demo/view/${encodeURIComponent(docNum)}`;
-    copyText(url, `Shareable link copied: ${url}`);
-  }
-
   function convertDraftToInvoice() {
     const saved = saveCurrentQuotation(true);
     if (!saved) return;
@@ -936,14 +930,12 @@
         <div class="container">
           <div class="flex-between mb-16 no-print">
             <div class="flex-gap">
-              <button class="btn btn-outline btn-sm" onclick="ApexApp.navigate('admin-invoices')">&larr; Invoice Management</button>
               <span class="badge badge-navy">Paid: ${formatINR(paySum.paidAmount)} | Balance: ${formatINR(paySum.balance)}</span>
             </div>
             <div class="flex-gap">
               <button class="btn btn-outline btn-sm" onclick="ApexUI.openPdfDownloadDemo({ docType: 'Invoice', docNumber: '${esc(inv.invoiceNumber)}' })">Download PDF</button>
               <button class="btn btn-outline btn-sm" onclick="window.print()">Print Invoice</button>
               <button class="btn btn-whatsapp btn-sm" onclick="ApexQuote.shareInvoiceWhatsApp('${esc(inv.id)}')">Share on WhatsApp</button>
-              <button class="btn btn-outline btn-sm" onclick="ApexQuote.copyQuotationLink('${esc(inv.invoiceNumber)}')">Copy Link</button>
               <button class="btn btn-primary btn-sm" onclick="ApexQuote.openEditInvoiceModal('${esc(inv.id)}')" ${!canEdit ? 'title="Restricted in Staff role"' : ''}>Edit Invoice</button>
               ${paySum.balance > 0 ? `<button class="btn btn-accent btn-sm" onclick="ApexAdmin.openRecordPaymentModal('${esc(inv.customerId)}', '${esc(inv.id)}')">Record Payment</button>` : ''}
             </div>
@@ -1068,7 +1060,6 @@
     saveCurrentQuotation,
     previewCurrentQuotation,
     shareDraftQuotationWhatsApp,
-    copyQuotationLink,
     convertDraftToInvoice,
     convertQuotationIdToInvoice,
     renderInvoicePreview,
